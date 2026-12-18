@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#0e7490">
 <title>سفیرکو | پنل مدیریت</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'">
 <style>
 :root{--t:#0fb9b1;--t2:#0e7490;--t3:#e6f7f6;--bg:#f2f6f8;--txt:#16232e;--mut:#7b8a99;--ok:#16a34a;--warn:#f59e0b;--bad:#ef4444}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -103,9 +102,6 @@ main{padding:14px;max-width:720px;margin:auto;padding-bottom:90px}
 </div>
 
 <div id="toast" class="toast"></div>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>if(typeof L==='undefined')document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');</script>
 <script>
 /* ================= داده ================= */
 const KEY='safirco_v7';
@@ -215,29 +211,142 @@ function tab(i){
 
 /* ================= پیک‌ها ================= */
 
+
+/* ====== MiniMap: نقشه‌ی سبک بدون کتابخانه‌ی بیرونی ====== */
+(function(){
+  const TILE_SETS=[
+    {u:'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',a:'© OpenStreetMap © CARTO'},
+    {u:'https://tile.openstreetmap.de/{z}/{x}/{y}.png',a:'© OpenStreetMap'},
+    {u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',a:'© OpenStreetMap'}
+  ];
+  let setIdx=0;
+  function TileSet(){return TILE_SETS[setIdx%TILE_SETS.length];}
+  window.MiniMap=function(id,opts){
+    opts=opts||{};
+    const el=document.getElementById(id);
+    if(!el)return null;
+    el.style.position='relative';el.style.overflow='hidden';el.style.touchAction='none';
+    el.style.background='#e8f1f5';el.style.cursor='grab';
+    const layer=document.createElement('div');
+    layer.style.cssText='position:absolute;inset:0;overflow:hidden';
+    el.appendChild(layer);
+    const attr=document.createElement('div');
+    attr.style.cssText='position:absolute;bottom:2px;right:4px;font-size:9px;color:#556;background:rgba(255,255,255,.75);padding:1px 5px;border-radius:6px;z-index:20';
+    attr.textContent=TileSet().a;
+    el.appendChild(attr);
+    let zoom=opts.zoom||13, center=opts.center||{lat:35.6997,lng:51.3380};
+    const markers=[];
+    let errCount=0;
+    const TS=256;
+    function proj(lat,lng,z){
+      const n=Math.pow(2,z);
+      const x=(lng+180)/360*n;
+      const s=Math.sin(lat*Math.PI/180);
+      const y=(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n;
+      return {x:x*TS,y:y*TS};
+    }
+    function unproj(px,py,z){
+      const n=Math.pow(2,z);
+      const x=px/(TS*n), y=py/(TS*n);
+      const lng=x*360-180;
+      const lat=Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI;
+      return {lat:lat,lng:lng};
+    }
+    function draw(){
+      const w=el.clientWidth||300,h=el.clientHeight||240;
+      const c=proj(center.lat,center.lng,zoom);
+      const ox=w/2-c.x, oy=h/2-c.y;
+      const x0=Math.floor((c.x-w/2)/TS), x1=Math.floor((c.x+w/2)/TS);
+      const y0=Math.floor((c.y-h/2)/TS), y1=Math.floor((c.y+h/2)/TS);
+      const max=Math.pow(2,zoom)-1;
+      const keep=new Set();
+      for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
+        if(y<0||y>max)continue;
+        const xx=((x%(max+1))+max+1)%(max+1);
+        const key=zoom+'/'+xx+'/'+y;
+        keep.add(key);
+        let img=layer.querySelector('[data-k="'+key+'"]');
+        if(!img){
+          img=document.createElement('img');
+          img.dataset.k=key;
+          img.src=TileSet().u.replace('{z}',zoom).replace('{x}',xx).replace('{y}',y);
+          img.style.cssText='position:absolute;width:'+TS+'px;height:'+TS+'px;user-select:none;pointer-events:none';
+          img.onerror=function(){
+            errCount++;
+            if(errCount>3&&setIdx<TILE_SETS.length-1){setIdx++;errCount=0;layer.innerHTML='';attr.textContent=TileSet().a;draw();}
+          };
+          layer.appendChild(img);
+        }
+        img.style.left=(x*TS+ox)+'px';
+        img.style.top=(y*TS+oy)+'px';
+      }
+      layer.querySelectorAll('img').forEach(function(im){if(!keep.has(im.dataset.k))im.remove();});
+      markers.forEach(function(m){
+        const p=proj(m.lat,m.lng,zoom);
+        m.el.style.left=(p.x+ox)+'px';
+        m.el.style.top=(p.y+oy)+'px';
+      });
+    }
+    function addMarker(lat,lng,color,label){
+      const d=document.createElement('div');
+      d.style.cssText='position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:'+color+';border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:10;transition:left .25s,top .25s';
+      if(label){d.title=label;}
+      el.appendChild(d);
+      const m={lat:lat,lng:lng,el:d};
+      markers.push(m);draw();
+      return {
+        set:function(la,ln){m.lat=la;m.lng=ln;draw();},
+        remove:function(){d.remove();const i=markers.indexOf(m);if(i>=0)markers.splice(i,1);}
+      };
+    }
+    function setView(lat,lng,z){center={lat:lat,lng:lng};if(z)zoom=z;draw();}
+    // drag
+    let drag=null,moved=false;
+    el.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,c:proj(center.lat,center.lng,zoom)};moved=false;el.style.cursor='grabbing';});
+    window.addEventListener('pointermove',function(e){
+      if(!drag)return;
+      if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6)moved=true;
+      const w=el.clientWidth,h=el.clientHeight;
+      const nx=drag.c.x-(e.clientX-drag.x), ny=drag.c.y-(e.clientY-drag.y);
+      const ll=unproj(nx,ny,zoom);
+      center={lat:ll.lat,lng:ll.lng};draw();
+    });
+    window.addEventListener('pointerup',function(e){
+      if(drag&&!moved&&opts.onClick){
+        const r=el.getBoundingClientRect();
+        const w=el.clientWidth,h=el.clientHeight;
+        const c=proj(center.lat,center.lng,zoom);
+        const px=c.x+(e.clientX-r.left-w/2), py=c.y+(e.clientY-r.top-h/2);
+        opts.onClick(unproj(px,py,zoom));
+      }
+      drag=null;el.style.cursor='grab';
+    });
+    // zoom buttons
+    const zb=document.createElement('div');
+    zb.style.cssText='position:absolute;top:8px;left:8px;z-index:30;display:flex;flex-direction:column;gap:4px';
+    ['+','−'].forEach(function(t,i){
+      const b=document.createElement('button');
+      b.textContent=t;
+      b.style.cssText='width:28px;height:28px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);font-size:16px;font-weight:bold;color:#0e7490';
+      b.onclick=function(){zoom=Math.max(3,Math.min(19,zoom+(i? -1:1)));draw();};
+      zb.appendChild(b);
+    });
+    el.appendChild(zb);
+    draw();
+    window.addEventListener('resize',draw);
+    return {addMarker:addMarker,setView:setView,redraw:draw,getZoom:function(){return zoom;},invalidateSize:draw};
+  };
+})();
+
 /* ================= نقشه‌ی زنده ================= */
-const TILES=[
-  {u:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',a:'© OpenStreetMap © CARTO'},
-  {u:'https://tile.openstreetmap.de/{z}/{x}/{y}.png',a:'© OpenStreetMap'},
-  {u:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',a:'© OpenStreetMap'}
-];
-let admMap=null,admTile=null,admIdx=0,admErr=0,admMe=null,admTimer=null;
-function admTiles(){
-  admErr=0;
-  const c=TILES[admIdx%TILES.length];
-  if(admTile)admMap.removeLayer(admTile);
-  admTile=L.tileLayer(c.u,{attribution:c.a,maxZoom:19,subdomains:'abc'}).addTo(admMap);
-  admTile.on('tileerror',()=>{admErr++;if(admErr>=4&&admIdx<TILES.length-1){admIdx++;admTiles();}});
-}
+let admMap=null,admMe=null,admTimer=null;
 function initAdmMap(){
   const el=document.getElementById('admMap');
-  if(!el||typeof L==='undefined')return;
+  if(!el)return;
   const db=loadDB();
-  const start=(db.loc&&db.loc.lat)?[db.loc.lat,db.loc.lng]:[35.6997,51.3380];
-  if(!admMap){
-    admMap=L.map('admMap',{zoomControl:false}).setView(start,db.loc?14:12);
-    admTiles();
-  }else admMap.invalidateSize();
+  const start=(db.loc&&db.loc.lat)?{lat:db.loc.lat,lng:db.loc.lng}:{lat:35.6997,lng:51.3380};
+  if(!admMap)admMap=MiniMap('admMap',{center:start,zoom:db.loc?14:12});
+  if(!admMap)return;
   drawAdmCourier();
   clearInterval(admTimer);
   admTimer=setInterval(drawAdmCourier,3000);
@@ -245,12 +354,10 @@ function initAdmMap(){
 function drawAdmCourier(){
   if(!admMap||!document.getElementById('admMap')){clearInterval(admTimer);admTimer=null;return;}
   const db=loadDB();
-  if(admMe){admMap.removeLayer(admMe);admMe=null;}
   if(db.loc&&db.loc.lat){
-    const name=(db.user&&db.user.name)||'پیک';
-    admMe=L.circleMarker([db.loc.lat,db.loc.lng],{radius:9,color:'#fff',weight:3,fillColor:'#0fb9b1',fillOpacity:1})
-      .addTo(admMap).bindTooltip('🛵 '+name+(db.loc.at?' — '+db.loc.at:''),{direction:'top'});
-    admMap.setView([db.loc.lat,db.loc.lng],Math.max(admMap.getZoom(),14));
+    if(!admMe)admMe=admMap.addMarker(db.loc.lat,db.loc.lng,'#0fb9b1',(db.user&&db.user.name)||'پیک');
+    else admMe.set(db.loc.lat,db.loc.lng);
+    admMap.setView(db.loc.lat,db.loc.lng,Math.max(admMap.getZoom(),14));
   }
 }
 function renderCouriers(){
