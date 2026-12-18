@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0fb9b1">
+<title>سفیرکو | پیک</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--t:#0fb9b1;--t2:#0e7490;--t3:#e6f7f6;--bg:#f2f6f8;--card:#fff;--txt:#16232e;--mut:#7b8a99;--ok:#16a34a;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Tahoma,"Segoe UI",sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden}
+.hide{display:none!important}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit}
+
+.auth{min-height:100vh;display:flex;flex-direction:column;padding:24px}
+.auth .logo{text-align:center;margin-top:20px}
+.auth .logo .mark{width:74px;height:74px;border-radius:24px;background:linear-gradient(135deg,var(--t),var(--t2));display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 12px;box-shadow:0 10px 24px rgba(15,185,177,.35)}
+.auth h1{font-size:19px;margin:0}
+.auth .sub{color:var(--mut);font-size:13px;margin-top:6px;line-height:1.9}
+.auth .box{margin-top:22px}
+.auth label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+.auth input[type=tel],.auth input[type=text],.auth input[type=password]{width:100%;padding:14px;border:1.5px solid #dfe8ee;border-radius:14px;font-size:15px;background:#fff;text-align:center}
+.auth input:focus,textarea:focus{outline:none;border-color:var(--t);box-shadow:0 0 0 4px rgba(15,185,177,.12)}
+.auth .btn{margin-bottom:12px;width:100%;padding:15px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--t),var(--t2));color:#fff;font-size:15px;font-weight:bold;box-shadow:0 8px 20px rgba(15,185,177,.3)}
+.auth .btn.ghost{background:#fff;color:var(--t2);border:1.5px solid #d7e6ea;box-shadow:none}
+.field{margin-bottom:14px}
+
+#app{min-height:100vh;padding-bottom:78px}
+.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--t),var(--t2));color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(14,116,144,.25)}
+.topbar .who{display:flex;align-items:center;gap:10px}
+.avatar{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px;border:2px solid rgba(255,255,255,.6);overflow:hidden}
+.topbar .nm{font-size:14px;font-weight:bold;line-height:1.5}
+.topbar .st{font-size:11px;opacity:.9}
+.switch{display:flex;align-items:center;gap:8px;font-size:12px}
+.tgl{width:46px;height:26px;border-radius:20px;background:rgba(255,255,255,.3);position:relative;transition:.25s}
+.tgl i{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.25s}
+.tgl.on{background:#16a34a}
+.tgl.on i{right:23px}
+
+main{padding:14px;max-width:560px;margin:auto}
+
+.mapwrap{position:relative;height:240px;border-radius:20px;overflow:hidden;background:#e8f1f5;box-shadow:0 4px 16px rgba(22,35,46,.1);margin-bottom:14px}
+.mapwrap #homeMap{position:absolute;inset:0;z-index:1}
+.mapwrap .earn{z-index:500}
+.mapwrap .locbtn{z-index:500}
+.mapwrap .maphint{position:absolute;bottom:12px;right:12px;z-index:500;background:rgba(255,255,255,.92);border-radius:10px;padding:5px 9px;font-size:10.5px;color:var(--mut)}
+.mapwrap .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.9) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.9) 2px,transparent 2px);background-size:46px 46px;opacity:.75}
+.mapwrap .road{position:absolute;background:#fff;opacity:.95}
+.mapwrap .r1{height:16px;left:0;right:0;top:38%}
+.mapwrap .r2{width:16px;top:0;bottom:0;right:28%}
+.mapwrap .r3{height:12px;left:0;right:0;top:72%}
+.pin{position:absolute;top:50%;right:50%;transform:translate(50%,-50%);width:22px;height:22px;border-radius:50%;background:var(--t);border:4px solid #fff;box-shadow:0 0 0 8px rgba(15,185,177,.25);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(15,185,177,.45)}70%{box-shadow:0 0 0 16px rgba(15,185,177,0)}100%{box-shadow:0 0 0 0 rgba(15,185,177,0)}}
+.mapwrap .earn{position:absolute;top:12px;right:12px;background:#fff;border-radius:14px;padding:8px 14px;box-shadow:0 4px 12px rgba(0,0,0,.12);font-size:12px;color:var(--mut)}
+.mapwrap .earn b{display:block;font-size:15px;color:var(--t2);margin-top:2px}
+.mapwrap .locbtn{position:absolute;bottom:12px;left:12px;background:#fff;border:0;border-radius:12px;padding:9px 13px;font-size:12px;color:var(--t2);font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+
+.sec-title{font-size:14px;margin:18px 4px 10px;color:var(--txt);display:flex;justify-content:space-between;align-items:center}
+.sec-title span{font-size:12px;color:var(--mut)}
+.ocard{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 3px 14px rgba(22,35,46,.07);border-right:4px solid var(--t)}
+.ocard .row1{display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:14px}
+.ocard .price{color:var(--t2);font-size:14px}
+.ocard .line{font-size:12.5px;color:var(--mut);line-height:2;margin-top:8px}
+.ocard .line b{color:var(--txt)}
+.badge{font-size:11px;padding:3px 10px;border-radius:20px;color:#fff}
+.b-new{background:var(--warn)}.b-acc{background:#3b82f6}.b-pick{background:var(--t)}.b-done{background:var(--ok)}
+.btn{width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--t),var(--t2));color:#fff;font-size:14px;font-weight:bold;margin-top:12px}
+.btn.ghost{background:var(--t3);color:var(--t2)}
+.btn.red{background:#fee2e2;color:#b91c1c}
+.btn.sm{width:auto;padding:9px 16px;font-size:13px;margin:0}
+.btnrow{display:flex;gap:10px}
+.btnrow .btn{flex:1}
+.empty{text-align:center;color:var(--mut);font-size:13px;padding:34px 10px;background:#fff;border-radius:18px}
+.warnbar{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:14px;padding:11px 13px;font-size:12px;line-height:1.9;margin-bottom:12px}
+
+.cdbox{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 3px 14px rgba(22,35,46,.07);border-right:4px solid var(--warn)}
+.cdtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:bold}
+.cdnum{font-size:22px;color:var(--bad);font-weight:bold;direction:ltr}
+.cdbar{height:8px;border-radius:8px;background:#eef3f6;overflow:hidden;margin-top:10px}
+.cdbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--t),var(--warn));transition:width .9s linear}
+
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;box-shadow:0 -3px 16px rgba(22,35,46,.1);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;border:0;background:none;padding:10px 0 12px;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px}
+.nav button b{font-size:19px;font-weight:normal;line-height:1}
+.nav button.on{color:var(--t2);font-weight:bold}
+
+.wallet-card{background:linear-gradient(135deg,var(--t),var(--t2));color:#fff;border-radius:20px;padding:20px;box-shadow:0 8px 24px rgba(14,116,144,.28)}
+.wallet-card .lbl{font-size:12px;opacity:.9}
+.wallet-card .val{font-size:28px;font-weight:bold;margin:6px 0 2px}
+.wallet-card .unit{font-size:12px;opacity:.9}
+.wallet-row{display:flex;gap:10px;margin-top:14px}
+.wallet-row div{flex:1;background:rgba(255,255,255,.18);border-radius:14px;padding:10px;text-align:center;font-size:11px}
+.wallet-row div b{display:block;font-size:14px;margin-top:4px}
+.trx{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:9px;font-size:13px;box-shadow:0 2px 10px rgba(22,35,46,.05)}
+.trx .plus{color:var(--ok);font-weight:bold}
+
+.prof-head{background:#fff;border-radius:20px;padding:18px;text-align:center;box-shadow:0 3px 14px rgba(22,35,46,.07)}
+.prof-head .big{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,var(--t),var(--t2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;margin:0 auto 10px}
+.prof-head .n{font-size:16px;font-weight:bold}
+.prof-head .p{font-size:12.5px;color:var(--mut);margin-top:4px}
+.stats{display:flex;gap:10px;margin-top:14px}
+.stats div{flex:1;background:var(--t3);border-radius:14px;padding:12px 6px;text-align:center;font-size:11px;color:var(--t2)}
+.stats div b{display:block;font-size:16px;margin-bottom:3px}
+.menu{background:#fff;border-radius:18px;margin-top:14px;overflow:hidden;box-shadow:0 3px 14px rgba(22,35,46,.07)}
+.menu a{display:flex;justify-content:space-between;align-items:center;padding:15px 16px;font-size:13.5px;color:var(--txt);text-decoration:none;border-bottom:1px solid #f0f4f7}
+.menu a:last-child{border:0}
+.menu a span{color:var(--mut);font-size:12px}
+.menu a.danger{color:var(--bad);font-weight:bold}
+
+.modal{position:fixed;inset:0;background:rgba(22,35,46,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:20px;max-height:90vh;overflow:auto;animation:up .25s ease}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet h3{margin:0 0 4px;font-size:16px}
+.sheet .close{float:left;border:0;background:#f0f4f7;width:32px;height:32px;border-radius:50%;font-size:16px;color:var(--mut)}
+.sheet p{font-size:12.5px;color:var(--mut);line-height:2;margin:6px 0 14px}
+.reason{display:flex;align-items:center;gap:10px;background:#f7fafb;border:1.5px solid #e6eef2;border-radius:14px;padding:13px;margin-bottom:9px;font-size:13.5px;cursor:pointer}
+.reason input{width:18px;height:18px;accent-color:var(--t2);flex:0 0 auto}
+.reason.sel{border-color:var(--t);background:var(--t3)}
+.sheet textarea{width:100%;min-height:86px;border:1.5px solid #dfe8ee;border-radius:14px;padding:12px;font-size:13.5px;resize:vertical;margin-top:4px}
+.waitbox{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.9;margin-top:10px;display:none}
+.waitbox.on{display:block}
+.waitbox b{color:#c2410c}
+.toast{position:fixed;bottom:90px;right:50%;transform:translateX(50%);background:#16232e;color:#fff;padding:11px 20px;border-radius:12px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:99;max-width:88%;text-align:center}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ثبت‌نام -->
+<div id="scrReg" class="auth">
+  <div class="logo">
+    <div class="mark">🛵</div>
+    <h1>ثبت‌نام پیک</h1>
+    <div class="sub">برای ورود به پنل سفیرکو، یک نام کاربری و رمز عبور برای خودت انتخاب کن.</div>
+  </div>
+  <div class="box">
+    <div class="field"><label>نام و نام خانوادگی</label><input id="regName" type="text" placeholder="مثلاً علی رضایی"></div>
+    <div class="field"><label>شماره موبایل</label><input id="regPhone" type="tel" inputmode="tel" maxlength="11" placeholder="۰۹۱۲۱۲۳۴۵۶۷"></div>
+    <div class="field"><label>نام کاربری (حروف انگلیسی یا عدد)</label><input id="regUser" type="text" inputmode="latin" autocomplete="username" placeholder="مثلاً ali_rezaei" style="direction:ltr"></div>
+    <div class="field"><label>رمز عبور (حداقل ۴ حرف)</label><input id="regPass" type="password" autocomplete="new-password" placeholder="••••••" style="direction:ltr"></div>
+    <div class="field"><label>تکرار رمز عبور</label><input id="regPass2" type="password" autocomplete="new-password" placeholder="••••••" style="direction:ltr"></div>
+  </div>
+  <button class="btn" onclick="submitReg()">ثبت‌نام و ورود</button>
+  <button class="btn ghost" onclick="showScreen('scrLogin')">قبلاً ثبت‌نام کرده‌ام — ورود</button>
+  <div class="hint" style="text-align:center;font-size:12px;color:var(--mut);margin-bottom:10px;line-height:1.9">اطلاعات حساب فقط روی همین گوشی ذخیره می‌شود.</div>
+</div>
+
+<!-- ورود -->
+<div id="scrLogin" class="auth hide">
+  <div class="logo"><div class="mark">🛵</div><h1>سفیرکو</h1><div class="sub">اپلیکیشن پیک</div></div>
+  <div class="box">
+    <h1 style="font-size:18px">ورود</h1>
+    <div class="sub" style="margin-bottom:22px">سفیر عزیز، نام کاربری و رمز عبور خود را وارد کن.</div>
+    <div class="field"><label>نام کاربری</label><input id="inUser" type="text" inputmode="latin" autocomplete="username" placeholder="نام کاربری" style="direction:ltr"></div>
+    <div class="field"><label>رمز عبور</label><input id="inPass" type="password" autocomplete="current-password" placeholder="••••••" style="direction:ltr"></div>
+  </div>
+  <button class="btn" onclick="login()">ورود به پنل</button>
+  <button class="btn ghost" onclick="showScreen('scrReg')">ثبت‌نام پیک جدید</button>
+</div>
+
+<!-- موقعیت -->
+<div id="scrLoc" class="auth hide">
+  <div class="logo" style="margin-top:20px"><div class="mark">📍</div><h1>دسترسی به موقعیت مکانی</h1><div class="sub">برای دریافت سفارش، سفیرکو به موقعیت مکانی شما نیاز دارد.</div></div>
+  <div class="box" style="text-align:center"><p style="font-size:13px;color:var(--mut);line-height:2">لطفاً روی دکمه‌ی زیر بزنید و در پنجره‌ای که باز می‌شود گزینه‌ی <b style="color:var(--t2)">Allow / اجازه دادن</b> را انتخاب کنید.</p><p id="locErr" style="font-size:12.5px;color:var(--bad);line-height:2"></p></div>
+  <button class="btn" onclick="askLocation()">اجازه دسترسی به موقعیت</button>
+  <button class="btn ghost" onclick="skipLocation()">ادامه بدون موقعیت (موقت)</button>
+</div>
+
+<!-- برنامه -->
+<div id="app" class="hide">
+  <div class="topbar">
+    <div class="who"><div class="avatar" id="avInit">پ</div><div><div class="nm" id="tbName">پیک</div><div class="st" id="tbStat">آفلاین</div></div></div>
+    <div class="switch"><span id="swLbl">آفلاین</span><div class="tgl" id="tgl" onclick="toggleOnline()"><i></i></div></div>
+  </div>
+  <main id="view"></main>
+  <div class="nav">
+    <button id="nv0" class="on" onclick="go(0)"><b>🏠</b>خانه</button>
+    <button id="nv1" onclick="go(1)"><b>💳</b>کیف پول</button>
+    <button id="nv2" onclick="go(2)"><b>👤</b>پروفایل</button>
+  </div>
+</div>
+
+<div id="modal"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+const KEY='safirco_v7';
+const AKEY='safirco_admin_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{user:null,accounts:{},online:false,loc:null,orders:[],trx:[],today:0,total:0,done:0,seq:1};
+if(!db.accounts)db.accounts={};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const money=n=>fa(Number(n||0).toLocaleString('en-US'));
+let viewIdx=0,watchId=null,cdTimer=null;
+const OFFER_SECONDS=90;
+
+/* ---- تعرفه و بلاک از پنل مدیریت ---- */
+function getAdm(){
+  const a=JSON.parse(localStorage.getItem(AKEY)||'null')||{};
+  return {
+    tariff:a.tariff||{base:30000,perKm:8000,commission:10},
+    blocked:a.blocked||[],
+    rainNow:a.rainNow===true
+  };
+}
+function isBlocked(u){ return getAdm().blocked.includes(u); }
+function calcFee(distStr,rest){
+  const adm=getAdm();
+  const t=(adm.tariff&&adm.tariff.courier)||{base:30000,perKm:8000,commission:10,maxDist:15,
+    peak1:{on:false,mul:1},peak2:{on:false,mul:1},rain:{on:false,mul:1}};
+  const km=parseFloat(String(distStr).replace(/[^\d.]/g,''))||0;
+
+  // سقف مسافت مجاز
+  if(t.maxDist&&km>t.maxDist)return -1;
+
+  // پایه‌ی سفارش‌های دوم تا پنجم همان رستوران
+  let baseFee=t.base;
+  if(rest&&db&&db.orders&&db.user){
+    const n=db.orders.filter(o=>o.rest===rest&&o.courier===db.user.username&&['accepted','atRest','picked'].includes(o.status)).length;
+    const arr=[t.base,t.base2,t.base3,t.base4,t.base5].map(x=>Number(x||t.base));
+    baseFee=arr[Math.min(n,4)];
+  }
+  let fee=baseFee+t.perKm*km;
+
+  // ضریب ساعت (ظهر / شب)
+  const now=new Date();
+  const cur=now.getHours()*60+now.getMinutes();
+  const toMin=s=>{const p=String(s||'0:0').split(':');return (+p[0])*60+(+p[1]||0)};
+  const inRange=r=>{
+    if(!r||!r.on)return false;
+    const a=toMin(r.from), b=toMin(r.to);
+    return a<=b ? (cur>=a&&cur<b) : (cur>=a||cur<b);
+  };
+  if(inRange(t.peak1))fee*=t.peak1.mul;
+  else if(inRange(t.peak2))fee*=t.peak2.mul;
+
+  // ضریب باران (کلید سراسری پنل مدیریت)
+  if(adm.rainNow&&t.rain&&t.rain.on)fee*=t.rain.mul;
+
+  // کمیسیون سفیرکو
+  fee=fee*(1-(t.commission||0)/100);
+
+  return Math.round(fee/1000)*1000;
+}
+
+/* ---- هزینه‌ی معطلی: تایمر محدود به شعاع رستوران ---- */
+function distM(a,b){
+  if(!a||!b)return null;
+  const R=6371000,rad=x=>x*Math.PI/180;
+  const dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng);
+  const h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function waitCfg(){
+  const a=getAdm();
+  const t=(a.tariff&&a.tariff.courier)||{};
+  return {free:Number(t.waitFreeMin||0),perMin:Number(t.waitPerMin||0),radius:Number(t.waitRadius||100)};
+}
+function waitMs(o){
+  return (o.waitAcc||0)+(o.waitSince?Date.now()-o.waitSince:0);
+}
+function waitCalc(o){
+  const c=waitCfg();
+  const min=Math.floor(waitMs(o)/60000);
+  const extra=Math.max(0,min-c.free);
+  return {min,extra,fee:extra*c.perMin};
+}
+function updateWait(){
+  if(!db.user||!db.loc)return;
+  const c=waitCfg();
+  let changed=false;
+  db.orders.forEach(o=>{
+    if(o.courier!==db.user.username||o.status!=='atRest'||!o.restLoc)return;
+    const d=distM(db.loc,o.restLoc);
+    const inside=d!==null&&d<=c.radius;
+    if(inside&&!o.waitSince){o.waitSince=Date.now();changed=true;}
+    else if(!inside&&o.waitSince){o.waitAcc=(o.waitAcc||0)+(Date.now()-o.waitSince);o.waitSince=null;changed=true;}
+  });
+  if(changed)save();
+}
+function finishWait(o){
+  if(o.waitSince){o.waitAcc=(o.waitAcc||0)+(Date.now()-o.waitSince);o.waitSince=null;}
+  const w=waitCalc(o);
+  o.waitMin=w.min;o.waitFee=w.fee;
+  return w;
+}
+function waitInfo(o){
+  if(o.status!=='atRest')return '';
+  const c=waitCfg(),w=waitCalc(o);
+  return `<div class="waitbox${o.waitSince?' on':''}" id="wb${o.id}">
+    ${o.waitSince?'⏱ <b>تایمر معطلی روشن است</b> — داخل محدوده‌ی رستوران هستی':'⏸ تایمر معطلی متوقف است — برای ادامه به محدوده‌ی رستوران برگرد'}
+    <br>مدت: <b class="wmin">${fa(w.min)}</b> دقیقه &nbsp;•&nbsp; ${fa(c.free)} دقیقه‌ی اول رایگان
+    <br>مبلغ معطلی: <b class="wfee">${money(w.fee)}</b> تومان
+  </div>`;
+}
+
+function showScreen(id){
+  ['scrReg','scrLogin','scrLoc'].forEach(s=>document.getElementById(s).classList.add('hide'));
+  app.classList.add('hide');
+  document.getElementById(id).classList.remove('hide');
+}
+
+/* ثبت‌نام */
+function submitReg(){
+  const name=regName.value.trim(), phone=regPhone.value.replace(/\D/g,'');
+  const user=regUser.value.trim().toLowerCase(), pass=regPass.value, pass2=regPass2.value;
+  if(name.length<3)return toast('نام و نام خانوادگی را کامل وارد کن');
+  if(phone.length!==11||!phone.startsWith('09'))return toast('شماره موبایل را درست وارد کن');
+  if(!/^[a-z0-9_.]{3,20}$/.test(user))return toast('نام کاربری باید ۳ تا ۲۰ حرف انگلیسی/عدد باشد');
+  if(pass.length<4)return toast('رمز عبور باید حداقل ۴ حرف باشد');
+  if(pass!==pass2)return toast('رمز عبور و تکرار آن یکی نیست');
+  if(db.accounts[user])return toast('این نام کاربری قبلاً گرفته شده؛ یکی دیگر انتخاب کن');
+  db.accounts[user]={name,phone,pass,joined:Date.now()};
+  db.user={username:user,name,phone,joined:Date.now()};
+  save();toast('ثبت‌نام انجام شد ✅ خوش آمدی');
+  regName.value=regPhone.value=regUser.value=regPass.value=regPass2.value='';
+  askLocation();
+}
+
+/* ورود */
+function login(){
+  const user=inUser.value.trim().toLowerCase(), pass=inPass.value;
+  if(!user||!pass)return toast('نام کاربری و رمز عبور را وارد کن');
+  const acc=db.accounts[user];
+  if(!acc)return toast('این نام کاربری ثبت نشده است');
+  if(acc.pass!==pass)return toast('رمز عبور اشتباه است');
+  if(isBlocked(user))return toast('حساب شما توسط مدیریت مسدود شده است ⛔');
+  db.user={username:user,name:acc.name,phone:acc.phone,joined:acc.joined};
+  save();inPass.value='';toast('خوش آمدی '+acc.name+' 👋');
+  askLocation();
+}
+
+/* موقعیت */
+function askLocation(){
+  showScreen('scrLoc');locErr.textContent='';
+  if(!window.isSecureContext){locErr.innerHTML='این صفحه از طریق آدرس امن (https) باز نشده است.<br>لطفاً سایت را با آدرس <b>https://safirco.github.io/</b> باز کن، نه فایل داخل گوشی.';return;}
+  if(!('geolocation' in navigator)){locErr.textContent='مرورگر شما از موقعیت مکانی پشتیبانی نمی‌کند.';return;}
+  locErr.textContent='در حال دریافت موقعیت...';
+  navigator.geolocation.getCurrentPosition(
+    pos=>{db.loc={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:Math.round(pos.coords.accuracy||0),at:new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})};save();startApp();},
+    err=>{if(err.code===1)locErr.textContent='دسترسی رد شد. دوباره روی دکمه بزن و Allow را انتخاب کن.';else if(err.code===2)locErr.textContent='موقعیت در دسترس نیست. GPS گوشی را روشن کن و دوباره تلاش کن.';else locErr.textContent='زمان دریافت موقعیت تمام شد. دوباره تلاش کن.';},
+    {enableHighAccuracy:true,timeout:15000,maximumAge:60000}
+  );
+}
+function skipLocation(){ startApp(); }
+
+/* شروع */
+function startApp(){
+  if(!db.user){ showScreen(Object.keys(db.accounts).length?'scrLogin':'scrReg'); return; }
+  if(isBlocked(db.user.username)){
+    db.user=null;db.online=false;save();
+    showScreen('scrLogin');
+    toast('حساب شما توسط مدیریت مسدود شده است ⛔');
+    return;
+  }
+  showScreen('app');
+  tbName.textContent=db.user.name;
+  avInit.textContent=db.user.name.trim().slice(0,1)||'پ';
+  renderSwitch();startLocation();go(0);
+  clearInterval(window.__wt);window.__wt=setInterval(()=>{
+    document.querySelectorAll('.waitbox').forEach(el=>{
+      const id=Number(el.id.slice(2));const o=db.orders.find(x=>x.id===id);if(!o)return;
+      const w=waitCalc(o);const m=el.querySelector('.wmin'),f=el.querySelector('.wfee');
+      if(m)m.textContent=fa(w.min);if(f)f.textContent=money(w.fee);
+    });
+  },1000);
+}
+function renderSwitch(){
+  tgl.classList.toggle('on',db.online);
+  swLbl.textContent=db.online?'آنلاین':'آفلاین';
+  tbStat.textContent=db.online?'آماده دریافت سفارش':'آفلاین';
+}
+function toggleOnline(){
+  if(isBlocked(db.user.username))return toast('حساب شما مسدود است ⛔');
+  db.online=!db.online;save();renderSwitch();
+  if(db.online){startLocation();toast('وضعیت شما آنلاین شد ✅');}else toast('وضعیت شما آفلاین شد');
+  go(viewIdx);
+}
+function startLocation(){
+  if(!window.isSecureContext||!('geolocation' in navigator))return;
+  if(watchId!==null)return;
+  watchId=navigator.geolocation.watchPosition(
+    pos=>{db.loc={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:Math.round(pos.coords.accuracy||0),at:new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})};save();updateWait();if(viewIdx===0)go(0);},
+    ()=>{},{enableHighAccuracy:true,maximumAge:5000,timeout:20000}
+  );
+}
+function refreshLoc(){
+  if(!window.isSecureContext)return toast('سایت را با آدرس https باز کن');
+  navigator.geolocation.getCurrentPosition(
+    pos=>{db.loc={lat:pos.coords.latitude,lng:pos.coords.longitude,acc:Math.round(pos.coords.accuracy||0),at:new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})};save();updateWait();go(0);toast('موقعیت به‌روز شد ✅');},
+    ()=>toast('خطا در دریافت موقعیت'),{enableHighAccuracy:true,timeout:15000,maximumAge:0}
+  );
+}
+
+/* ناوبری */
+function go(i){
+  viewIdx=i;
+  [0,1,2].forEach(k=>document.getElementById('nv'+k).classList.toggle('on',k===i));
+  if(i===0)renderHome();
+  if(i===1)renderWallet();
+  if(i===2)renderProfile();
+}
+
+const ST={new:'جدید',accepted:'پذیرفته شد',atRest:'رسیدم به رستوران',picked:'در مسیر',done:'تحویل شد'};
+const CL={new:'b-new',accepted:'b-acc',atRest:'b-acc',picked:'b-pick',done:'b-done'};
+function currentOffer(){
+  const list=db.orders.filter(o=>o.status==='new').sort((a,b)=>a.createdAt-b.createdAt);
+  return list[0]||null;
+}
+
+
+
+/* ====== MiniMap: نقشه‌ی سبک بدون کتابخانه‌ی بیرونی ====== */
+(function(){
+  const TILE_SETS=[
+    {u:'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',a:'© OpenStreetMap © CARTO'},
+    {u:'https://tile.openstreetmap.de/{z}/{x}/{y}.png',a:'© OpenStreetMap'},
+    {u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',a:'© OpenStreetMap'}
+  ];
+  let setIdx=0;
+  function TileSet(){return TILE_SETS[setIdx%TILE_SETS.length];}
+  window.MiniMap=function(id,opts){
+    opts=opts||{};
+    const el=document.getElementById(id);
+    if(!el)return null;
+    el.style.position='relative';el.style.overflow='hidden';el.style.touchAction='none';
+    el.style.background='#e8f1f5';el.style.cursor='grab';
+    const layer=document.createElement('div');
+    layer.style.cssText='position:absolute;inset:0;overflow:hidden';
+    el.appendChild(layer);
+    const attr=document.createElement('div');
+    attr.style.cssText='position:absolute;bottom:2px;right:4px;font-size:9px;color:#556;background:rgba(255,255,255,.75);padding:1px 5px;border-radius:6px;z-index:20';
+    attr.textContent=TileSet().a;
+    el.appendChild(attr);
+    let zoom=opts.zoom||13, center=opts.center||{lat:35.6997,lng:51.3380};
+    const markers=[];
+    let errCount=0;
+    const TS=256;
+    function proj(lat,lng,z){
+      const n=Math.pow(2,z);
+      const x=(lng+180)/360*n;
+      const s=Math.sin(lat*Math.PI/180);
+      const y=(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n;
+      return {x:x*TS,y:y*TS};
+    }
+    function unproj(px,py,z){
+      const n=Math.pow(2,z);
+      const x=px/(TS*n), y=py/(TS*n);
+      const lng=x*360-180;
+      const lat=Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI;
+      return {lat:lat,lng:lng};
+    }
+    function draw(){
+      const w=el.clientWidth||300,h=el.clientHeight||240;
+      const c=proj(center.lat,center.lng,zoom);
+      const ox=w/2-c.x, oy=h/2-c.y;
+      const x0=Math.floor((c.x-w/2)/TS), x1=Math.floor((c.x+w/2)/TS);
+      const y0=Math.floor((c.y-h/2)/TS), y1=Math.floor((c.y+h/2)/TS);
+      const max=Math.pow(2,zoom)-1;
+      const keep=new Set();
+      for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
+        if(y<0||y>max)continue;
+        const xx=((x%(max+1))+max+1)%(max+1);
+        const key=zoom+'/'+xx+'/'+y;
+        keep.add(key);
+        let img=layer.querySelector('[data-k="'+key+'"]');
+        if(!img){
+          img=document.createElement('img');
+          img.dataset.k=key;
+          img.src=TileSet().u.replace('{z}',zoom).replace('{x}',xx).replace('{y}',y);
+          img.style.cssText='position:absolute;width:'+TS+'px;height:'+TS+'px;user-select:none;pointer-events:none';
+          img.onerror=function(){
+            errCount++;
+            if(errCount>3&&setIdx<TILE_SETS.length-1){setIdx++;errCount=0;layer.innerHTML='';attr.textContent=TileSet().a;draw();}
+          };
+          layer.appendChild(img);
+        }
+        img.style.left=(x*TS+ox)+'px';
+        img.style.top=(y*TS+oy)+'px';
+      }
+      layer.querySelectorAll('img').forEach(function(im){if(!keep.has(im.dataset.k))im.remove();});
+      markers.forEach(function(m){
+        const p=proj(m.lat,m.lng,zoom);
+        m.el.style.left=(p.x+ox)+'px';
+        m.el.style.top=(p.y+oy)+'px';
+      });
+    }
+    function addMarker(lat,lng,color,label){
+      const d=document.createElement('div');
+      d.style.cssText='position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:'+color+';border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:10;transition:left .25s,top .25s';
+      if(label){d.title=label;}
+      el.appendChild(d);
+      const m={lat:lat,lng:lng,el:d};
+      markers.push(m);draw();
+      return {
+        set:function(la,ln){m.lat=la;m.lng=ln;draw();},
+        remove:function(){d.remove();const i=markers.indexOf(m);if(i>=0)markers.splice(i,1);}
+      };
+    }
+    function setView(lat,lng,z){center={lat:lat,lng:lng};if(z)zoom=z;draw();}
+    // drag
+    let drag=null,moved=false;
+    el.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,c:proj(center.lat,center.lng,zoom)};moved=false;el.style.cursor='grabbing';});
+    window.addEventListener('pointermove',function(e){
+      if(!drag)return;
+      if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6)moved=true;
+      const w=el.clientWidth,h=el.clientHeight;
+      const nx=drag.c.x-(e.clientX-drag.x), ny=drag.c.y-(e.clientY-drag.y);
+      const ll=unproj(nx,ny,zoom);
+      center={lat:ll.lat,lng:ll.lng};draw();
+    });
+    window.addEventListener('pointerup',function(e){
+      if(drag&&!moved&&opts.onClick){
+        const r=el.getBoundingClientRect();
+        const w=el.clientWidth,h=el.clientHeight;
+        const c=proj(center.lat,center.lng,zoom);
+        const px=c.x+(e.clientX-r.left-w/2), py=c.y+(e.clientY-r.top-h/2);
+        opts.onClick(unproj(px,py,zoom));
+      }
+      drag=null;el.style.cursor='grab';
+    });
+    // zoom buttons
+    const zb=document.createElement('div');
+    zb.style.cssText='position:absolute;top:8px;left:8px;z-index:30;display:flex;flex-direction:column;gap:4px';
+    ['+','−'].forEach(function(t,i){
+      const b=document.createElement('button');
+      b.textContent=t;
+      b.style.cssText='width:28px;height:28px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);font-size:16px;font-weight:bold;color:#0e7490';
+      b.onclick=function(){zoom=Math.max(3,Math.min(19,zoom+(i? -1:1)));draw();};
+      zb.appendChild(b);
+    });
+    el.appendChild(zb);
+    draw();
+    window.addEventListener('resize',draw);
+    return {addMarker:addMarker,setView:setView,redraw:draw,getZoom:function(){return zoom;},invalidateSize:draw};
+  };
+})();
+/* ---- نقشه‌ی پنل پیک ---- */
+let homeMap=null,homeMe=null,homeOrders=[];
+function initHomeMap(){
+  const el=document.getElementById('homeMap');
+  if(!el)return;
+  const start=db.loc?{lat:db.loc.lat,lng:db.loc.lng}:{lat:35.6997,lng:51.3380};
+  if(!homeMap){
+    homeMap=MiniMap('homeMap',{center:start,zoom:db.loc?15:12});
+  }
+  if(!homeMap)return;
+  if(db.loc){
+    if(!homeMe)homeMe=homeMap.addMarker(db.loc.lat,db.loc.lng,'#0fb9b1','موقعیت من');
+    else homeMe.set(db.loc.lat,db.loc.lng);
+    homeMap.setView(db.loc.lat,db.loc.lng,15);
+  }
+  homeOrders.forEach(m=>m.remove());
+  homeOrders=[];
+  db.orders.filter(o=>o.courier===db.user.username&&['accepted','atRest','picked'].includes(o.status)).forEach(o=>{
+    if(o.restLoc)homeOrders.push(homeMap.addMarker(o.restLoc.lat,o.restLoc.lng,'#0e7490','رستوران: '+o.rest));
+    if(o.destLoc)homeOrders.push(homeMap.addMarker(o.destLoc.lat,o.destLoc.lng,'#ef4444','مقصد: '+o.to));
+  });
+  const h=document.getElementById('mapHint');if(h)h.textContent='';
+}
+function renderHome(){
+  const offer=currentOffer();
+  const mine=db.orders.filter(o=>o.courier===db.user.username&&o.status!=='done'&&o.status!=='expired'&&o.status!=='rejected');
+  const loc=db.loc;
+  view.innerHTML=`
+  ${loc?'':`<div class="warnbar">⚠ موقعیت مکانی شما ثبت نشده است. برای دریافت سفارش، دکمه‌ی «موقعیت من» را بزن و اجازه‌ی دسترسی را فعال کن.</div>`}
+  <div class="mapwrap">
+    <div id="homeMap"></div>
+    <div class="earn">کارکرد امروز<b>${money(db.today)} تومان</b></div>
+    <button class="locbtn" onclick="refreshLoc()">📍 موقعیت من</button>
+    <div class="maphint" id="mapHint">نقشه</div>
+  </div>
+  <div style="font-size:11.5px;color:var(--mut);text-align:center;margin:-6px 0 12px">
+    ${loc?`آخرین موقعیت: ${loc.at} — ${loc.lat.toFixed(4)} , ${loc.lng.toFixed(4)}`:'موقعیت شما هنوز ثبت نشده است'}
+  </div>
+  <div class="sec-title">درخواست جدید <span>${offer?'۱ مورد':'۰ مورد'}</span></div>
+  ${offer?offerCard(offer):'<div class="empty">در حال حاضر درخواست جدیدی وجود ندارد</div>'}
+  <div class="sec-title">سفارش‌های فعال من <span>${fa(mine.length)} مورد</span></div>
+  ${mine.length?mine.map(o=>activeCard(o)).join(''):'<div class="empty">سفارش فعالی ندارید</div>'}
+  <div style="text-align:center;margin:18px 0"><button class="btn ghost sm" onclick="demoOrder()">➕ افزودن درخواست آزمایشی (برای تست)</button></div>
+  `;
+  startCd();
+  initHomeMap();
+}
+function offerCard(o){
+  return `<div class="cdbox">
+    <div class="cdtop"><span>⏱ زمان باقی‌مانده برای قبول سفارش</span><span class="cdnum" id="cd">۰۱:۳۰</span></div>
+    <div class="cdbar"><i id="cdbar"></i></div>
+    <div class="ocard" style="box-shadow:none;padding:12px 0 0;margin:0;border:0">
+      <div class="row1"><span>${o.rest}</span><span class="price">${money(o.fee)} تومان</span></div>
+      <div class="line"><b>مبدأ:</b> ${o.from}<br><b>مقصد:</b> ${o.to}<br><b>مشتری:</b> ${o.cust} &nbsp;•&nbsp; <b>مسافت:</b> ${o.dist}<br><b>سفارش:</b> ${o.items}</div>
+      <div class="btnrow"><button class="btn" onclick="take(${o.id})">قبول سفارش</button><button class="btn red" onclick="openReject(${o.id})">رد سفارش</button></div>
+    </div>
+  </div>`;
+}
+function activeCard(o){
+  let act='';
+  if(o.status==='accepted')act=`<button class="btn" onclick="step(${o.id},'atRest')">رسیدم به رستوران</button>`;
+  else if(o.status==='atRest')act=`<button class="btn" onclick="step(${o.id},'picked')">سفارش را برداشتم</button>`;
+  else if(o.status==='picked')act=`<button class="btn" onclick="step(${o.id},'done')">تحویل به مشتری</button>`;
+  return `<div class="ocard">
+    <div class="row1"><span>${o.rest}</span><span class="price">${money(o.fee)} تومان</span></div>
+    <div style="margin-top:6px"><span class="badge ${CL[o.status]}">${ST[o.status]}</span></div>
+    <div class="line"><b>مبدأ:</b> ${o.from}<br><b>مقصد:</b> ${o.to}<br><b>مشتری:</b> ${o.cust} &nbsp;•&nbsp; <b>مسافت:</b> ${o.dist}<br><b>سفارش:</b> ${o.items}</div>
+    ${waitInfo(o)}
+    ${act}
+  </div>`;
+}
+function startCd(){
+  clearInterval(cdTimer);
+  const o=currentOffer();
+  if(!o){cdTimer=null;return;}
+  if(!o.expiresAt)o.expiresAt=Date.now()+OFFER_SECONDS*1000;
+  save();
+  const tick=()=>{
+    const cur=currentOffer();
+    if(!cur){clearInterval(cdTimer);cdTimer=null;return;}
+    const left=Math.max(0,Math.ceil((cur.expiresAt-Date.now())/1000));
+    const el=document.getElementById('cd'), bar=document.getElementById('cdbar');
+    if(el)el.textContent=fa(String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0'));
+    if(bar)bar.style.width=(left/OFFER_SECONDS*100)+'%';
+    if(left<=0){clearInterval(cdTimer);cdTimer=null;expireOffer(cur.id);}
+  };
+  tick();cdTimer=setInterval(tick,1000);
+}
+function expireOffer(id){
+  const o=db.orders.find(x=>x.id===id);
+  if(!o||o.status!=='new')return;
+  o.status='expired';save();toast('زمان قبول سفارش تمام شد و از پنل حذف شد');
+  if(viewIdx===0)renderHome();
+}
+
+/* رد سفارش */
+const REASONS=[{k:'moto',t:'خرابی موتور'},{k:'farFrom',t:'مبدأ دور از سفارش'},{k:'farTo',t:'مقصد دور از سفارش'},{k:'other',t:'دلایل دیگر'}];
+let rejectId=null,rejectKey=null;
+function openReject(id){
+  rejectId=id;rejectKey=null;
+  modal.innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">
+    <button class="close" onclick="closeModal()">✕</button>
+    <h3>رد سفارش</h3><p>لطفاً دلیل رد این سفارش را انتخاب کن:</p>
+    ${REASONS.map(r=>`<label class="reason" id="rs_${r.k}" onclick="selReason('${r.k}')"><input type="radio" name="rj" value="${r.k}"><span>${r.t}</span></label>`).join('')}
+    <div id="otherBox" class="hide" style="margin-top:6px"><label style="font-size:12.5px;color:var(--mut);display:block;margin-bottom:6px">توضیحات (الزامی)</label><textarea id="otherTxt" placeholder="دلیل رد سفارش را بنویس..."></textarea></div>
+    <button class="btn red" style="background:#ef4444;color:#fff" onclick="confirmReject()">تأیید رد سفارش</button>
+    <button class="btn ghost" onclick="closeModal()">انصراف</button>
+  </div></div>`;
+}
+function selReason(k){
+  rejectKey=k;
+  REASONS.forEach(r=>document.getElementById('rs_'+r.k).classList.toggle('sel',r.k===k));
+  document.getElementById('otherBox').classList.toggle('hide',k!=='other');
+  if(k==='other')setTimeout(()=>document.getElementById('otherTxt').focus(),50);
+}
+function confirmReject(){
+  if(!rejectKey)return toast('لطفاً یک دلیل انتخاب کن');
+  let note='';
+  if(rejectKey==='other'){note=(document.getElementById('otherTxt').value||'').trim();if(note.length<5)return toast('لطفاً توضیحات را کامل بنویس (حداقل ۵ حرف)');}
+  const o=db.orders.find(x=>x.id===rejectId);
+  if(!o||o.status!=='new')return closeModal();
+  const r=REASONS.find(x=>x.k===rejectKey);
+  o.status='rejected';o.rejectReason=r.t;o.rejectNote=note;o.rejectedAt=Date.now();
+  clearInterval(cdTimer);cdTimer=null;save();closeModal();
+  toast('سفارش رد شد — دلیل: '+r.t);go(0);
+}
+
+/* قبول و مراحل */
+function take(id){
+  if(!db.online)return toast('برای قبول سفارش ابتدا آنلاین شو');
+  if(isBlocked(db.user.username))return toast('حساب شما مسدود است ⛔');
+  const o=db.orders.find(x=>x.id===id);
+  if(!o||o.status!=='new')return;
+  clearInterval(cdTimer);cdTimer=null;
+  o.courier=db.user.username;o.status='accepted';
+  save();go(0);toast('سفارش قبول شد ✅');
+}
+function step(id,s){
+  const o=db.orders.find(x=>x.id===id);
+  if(!o)return;
+  o.status=s;
+  if(s==='atRest'){
+    o.restLoc=db.loc?{lat:db.loc.lat,lng:db.loc.lng}:null;
+    o.waitAcc=0;o.waitSince=null;
+    updateWait();
+  }
+  if(s==='picked'){
+    finishWait(o);
+  }
+  if(s==='done'){
+    const w=finishWait(o);
+    o.waitMin=w.min;o.waitFee=w.fee;
+    o.fee=(o.fee||0)+w.fee;
+    db.today+=o.fee;db.total+=o.fee;db.done++;
+    db.trx.unshift({t:o.rest+(w.fee?` (معطلی ${fa(w.min)} دقیقه)` : ''),fee:o.fee,at:new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})});
+    toast('سفارش تحویل شد — '+money(o.fee)+' تومان به کیف پول اضافه شد'+(w.fee?' (شامل '+money(w.fee)+' تومان معطلی)':''));
+  } else toast(ST[s]);
+  save();go(0);
+}
+
+/* سفارش آزمایشی — مبلغ از تعرفه */
+function demoOrder(){
+  const names=['رستوران شبستان','کافه رستوران آرا','فست‌فود تهران','رستوران گلستان','کبابی البرز'];
+  const froms=['ولیعصر، خیابان زرتشت','سعادت‌آباد، بلوار دریا','انقلاب، خیابان کارگر','ونک، میدان ونک','یوسف‌آباد، خیابان اسدآبادی'];
+  const tos=['یوسف‌آباد، پلاک ۴۵','شهرک غرب، فاز ۲','نارمک، میدان ۷','تهرانپارس، فلکه دوم','ستارخان، پلاک ۱۲۰'];
+  const items=['۲ پیتزا مخصوص + نوشابه','۱ برگر + سیب‌زمینی','۳ ساندویچ + دلستر','۱ جوجه‌کباب + دوغ','۲ شاورما + نوشابه'];
+  const i=Math.floor(Math.random()*names.length);
+  const dist=(Math.random()*6+2).toFixed(1)+' کیلومتر';
+  const fee=calcFee(dist,names[i]);
+  if(fee<0)return toast('این سفارش از حداکثر مسافت مجاز بیشتر است');
+  db.orders.push({
+    id:db.seq++,rest:names[i],from:froms[i],to:tos[i],
+    cust:'مشتری '+fa(Math.floor(Math.random()*900+100)),
+    items:items[i],fee:fee,dist,status:'new',
+    createdAt:Date.now(),expiresAt:Date.now()+OFFER_SECONDS*1000
+  });
+  save();go(0);toast('درخواست جدید آمد — ۹۰ ثانیه فرصت داری');
+}
+
+/* کیف پول */
+function renderWallet(){
+  view.innerHTML=`
+  <div class="wallet-card">
+    <div class="lbl">موجودی کیف پول</div><div class="val">${money(db.total)}</div><div class="unit">تومان</div>
+    <div class="wallet-row"><div>کارکرد امروز<b>${money(db.today)}</b></div><div>سفارش‌های تحویل‌شده<b>${fa(db.done)}</b></div></div>
+  </div>
+  <div class="sec-title">تراکنش‌های اخیر <span>${fa(db.trx.length)} مورد</span></div>
+  ${db.trx.length?db.trx.map(t=>`<div class="trx"><span>${t.t} — ${t.at}</span><span class="plus">+${money(t.fee)}</span></div>`).join(''):'<div class="empty">هنوز تراکنشی ثبت نشده است</div>'}
+  `;
+}
+
+/* پروفایل */
+function renderProfile(){
+  const rej=db.orders.filter(o=>o.status==='rejected');
+  view.innerHTML=`
+  <div class="prof-head">
+    <div class="big">${avInit.textContent}</div>
+    <div class="n">${db.user.name}</div>
+    <div class="p">${fa(db.user.phone)} — پیک عادی</div>
+    <div class="stats"><div><b>${fa(db.done)}</b>تحویل موفق</div><div><b>${money(db.total)}</b>درآمد کل</div><div><b>${fa(rej.length)}</b>رد سفارش</div></div>
+  </div>
+  <div class="menu">
+    <a onclick="openAccount()">اطلاعات حساب <span>‹</span></a>
+    <a onclick="openSupport()">پشتیبانی <span>‹</span></a>
+    <a onclick="toast('حسابدار: کارکرد امروز '+money(db.today)+' تومان')">حسابداری <span>${money(db.today)} تومان</span></a>
+    <a onclick="toast('پیامی ندارید')">پیام‌ها <span>‹</span></a>
+    <a class="danger" onclick="logout()">خروج از حساب کاربری <span>‹</span></a>
+  </div>
+  <div style="text-align:center;font-size:11px;color:var(--mut);margin:16px 0">نسخه ۱.۷.۰</div>
+  `;
+}
+function openAccount(){
+  modal.innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">
+    <button class="close" onclick="closeModal()">✕</button><h3>اطلاعات حساب</h3>
+    <p>نام: ${db.user.name}<br>نام کاربری: ${db.user.username}<br>موبایل: ${fa(db.user.phone)}</p>
+  </div></div>`;
+}
+function openSupport(){
+  modal.innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">
+    <button class="close" onclick="closeModal()">✕</button><h3>پشتیبانی سفیرکو</h3>
+    <p>در صورت بروز مشکل در سفارش، از طریق راه‌های زیر با ما در تماس باش.</p>
+    <div class="menu" style="box-shadow:none;background:#f7fafb"><a onclick="toast('پشتیبانی: ۰۲۱-۱۲۳۴۵۶۷۸')">تماس تلفنی <span>۰۲۱-۱۲۳۴۵۶۷۸</span></a></div>
+  </div></div>`;
+}
+function closeModal(){modal.innerHTML='';}
+
+/* خروج */
+function logout(){
+  if(!confirm('از حساب کاربری خارج می‌شوی؟'))return;
+  clearInterval(cdTimer);cdTimer=null;
+  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+  db.user=null;db.online=false;save();
+  showScreen('scrLogin');inUser.value='';inPass.value='';
+}
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+startApp();
+</script>
+</body>
+</html>
