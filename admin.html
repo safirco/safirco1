@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0e7490">
+<title>سفیرکو | پنل مدیریت</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'">
+<style>
+:root{--t:#0fb9b1;--t2:#0e7490;--t3:#e6f7f6;--bg:#f2f6f8;--txt:#16232e;--mut:#7b8a99;--ok:#16a34a;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Tahoma,"Segoe UI",sans-serif;background:var(--bg);color:var(--txt)}
+.hide{display:none!important}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+
+.auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px}
+.auth .mark{width:74px;height:74px;border-radius:24px;background:linear-gradient(135deg,var(--t),var(--t2));display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 12px;box-shadow:0 10px 24px rgba(15,185,177,.35)}
+.auth h1{font-size:19px;text-align:center;margin:0}
+.auth .sub{color:var(--mut);font-size:13px;text-align:center;margin:6px 0 22px;line-height:1.9}
+.auth label{display:block;font-size:13px;color:var(--mut);margin:0 0 8px}
+.auth input{width:100%;padding:14px;border:1.5px solid #dfe8ee;border-radius:14px;font-size:15px;background:#fff;text-align:center;margin-bottom:14px}
+.auth input:focus{outline:none;border-color:var(--t);box-shadow:0 0 0 4px rgba(15,185,177,.12)}
+.btn{width:100%;padding:14px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--t),var(--t2));color:#fff;font-size:15px;font-weight:bold;box-shadow:0 8px 20px rgba(15,185,177,.3)}
+.btn.ghost{background:#fff;color:var(--t2);border:1.5px solid #d7e6ea;box-shadow:none}
+.btn.red{background:#fee2e2;color:#b91c1c;box-shadow:none}
+.btn.green{background:#dcfce7;color:#166534;box-shadow:none}
+.btn.sm{width:auto;padding:8px 14px;font-size:12.5px;border-radius:12px;box-shadow:none}
+
+.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--t2),#0b5566);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(11,85,102,.3)}
+.topbar h2{margin:0;font-size:15px}
+.topbar .out{background:rgba(255,255,255,.2);border:0;color:#fff;padding:8px 14px;border-radius:12px;font-size:12px}
+main{padding:14px;max-width:720px;margin:auto;padding-bottom:90px}
+
+.tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto}
+.tabs button{flex:0 0 auto;border:0;background:#fff;padding:10px 16px;border-radius:14px;font-size:13px;color:var(--mut);box-shadow:0 2px 10px rgba(22,35,46,.06)}
+.tabs button.on{background:linear-gradient(135deg,var(--t),var(--t2));color:#fff;font-weight:bold}
+
+.subtabs{display:flex;gap:8px;margin-bottom:14px;background:#fff;padding:6px;border-radius:16px;box-shadow:0 2px 10px rgba(22,35,46,.06)}
+.subtabs button{flex:1;border:0;background:none;padding:10px;border-radius:12px;font-size:13px;color:var(--mut)}
+.subtabs button.on{background:var(--t3);color:var(--t2);font-weight:bold}
+
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 3px 14px rgba(22,35,46,.07)}
+.card .r1{display:flex;justify-content:space-between;align-items:center;font-weight:bold;font-size:14px}
+.card .r2{font-size:12.5px;color:var(--mut);line-height:2;margin-top:6px}
+.card .r2 b{color:var(--txt)}
+.badge{font-size:11px;padding:3px 10px;border-radius:20px;color:#fff}
+.b-on{background:var(--ok)}.b-off{background:#94a3b8}.b-bl{background:var(--bad)}
+.sec{font-size:14px;margin:16px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+.sec span{font-size:12px;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);font-size:13px;padding:30px 10px;background:#fff;border-radius:18px}
+
+.stats{display:flex;gap:10px;margin-bottom:14px}
+.stats div{flex:1;background:#fff;border-radius:16px;padding:14px 6px;text-align:center;font-size:11px;color:var(--mut);box-shadow:0 3px 14px rgba(22,35,46,.07)}
+.stats div b{display:block;font-size:19px;color:var(--t2);margin-bottom:4px}
+
+.tf label{display:block;font-size:12.5px;color:var(--mut);margin:12px 0 6px}
+.tf input{width:100%;padding:13px;border:1.5px solid #dfe8ee;border-radius:14px;font-size:15px;text-align:center;direction:ltr}
+.tf input:focus{outline:none;border-color:var(--t);box-shadow:0 0 0 4px rgba(15,185,177,.12)}
+.tf .hint{font-size:11.5px;color:var(--mut);margin-top:10px;line-height:1.9}
+.tf .row2{display:flex;gap:10px}
+.tf .row2>div{flex:1}
+.tf .group{font-size:12.5px;font-weight:bold;color:var(--t2);margin:18px 0 2px;padding-top:14px;border-top:1px dashed #e6eef2;display:flex;justify-content:space-between;align-items:center}
+.tf .group:first-child{border:0;padding-top:0;margin-top:0}
+.tf .unit{font-size:11px;color:var(--mut);font-weight:normal}
+.tf .sw{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--mut);font-weight:normal}
+.tf .sw input{width:auto;padding:0;direction:ltr;accent-color:var(--t2);transform:scale(1.25)}
+
+.toast{position:fixed;bottom:24px;right:50%;transform:translateX(50%);background:#16232e;color:#fff;padding:11px 20px;border-radius:12px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:99}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ===== ورود ادمین ===== -->
+<div id="scrLogin" class="auth">
+  <div class="mark">🛡️</div>
+  <h1>پنل مدیریت سفیرکو</h1>
+  <div class="sub">ورود مخصوص مدیر سامانه</div>
+  <label>نام کاربری</label>
+  <input id="adUser" type="text" placeholder="نام کاربری" style="direction:ltr">
+  <label>رمز عبور</label>
+  <input id="adPass" type="password" placeholder="••••••" style="direction:ltr">
+  <button class="btn" onclick="adminLogin()">ورود به پنل</button>
+</div>
+
+<!-- ===== پنل ===== -->
+<div id="panel" class="hide">
+  <div class="topbar">
+    <h2>🛡️ پنل مدیریت سفیرکو</h2>
+    <button class="out" onclick="adminLogout()">خروج</button>
+  </div>
+  <main>
+    <div class="tabs">
+      <button id="tb0" class="on" onclick="tab(0)">پیک‌ها</button>
+      <button id="tb1" onclick="tab(1)">سفارش‌ها</button>
+      <button id="tb2" onclick="tab(2)">تعرفه‌ها</button>
+      <button id="tb3" onclick="tab(3)">تنظیمات</button>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>if(typeof L==='undefined')document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');</script>
+<script>
+/* ================= داده ================= */
+const KEY='safirco_v7';
+const AKEY='safirco_admin_v1';
+
+function loadDB(){
+  return JSON.parse(localStorage.getItem(KEY)||'null')||{
+    user:null,accounts:{},online:false,loc:null,orders:[],trx:[],today:0,total:0,done:0,seq:1
+  };
+}
+function saveDB(db){ localStorage.setItem(KEY,JSON.stringify(db)); }
+
+/* ساختار پیش‌فرض تعرفه‌ها */
+function defRole(over){
+  return Object.assign({
+    base:30000, perKm:8000, commission:10,
+    maxDist:15,
+    peak1:{on:true, from:'12:00', to:'15:00', mul:1.20},
+    peak2:{on:true, from:'19:00', to:'23:00', mul:1.30},
+    rain:{on:true, mul:1.30},
+    waitFreeMin:5,
+    waitPerMin:5000,
+    waitRadius:100,
+    returnPct:25,
+    base2:20000,
+    base3:15000,
+    base4:12000,
+    base5:10000
+  }, over||{});
+}
+function defTariff(){
+  return {
+    base:30000, perKm:8000, commission:10,
+    courier:defRole({base:30000,perKm:8000,commission:10,maxDist:15}),
+    restaurant:defRole({base:40000,perKm:10000,commission:15,maxDist:20,peak1:{on:true,from:'12:00',to:'15:00',mul:1.25},peak2:{on:true,from:'19:00',to:'23:00',mul:1.35},rain:{on:true,mul:1.35},waitPerMin:6000})
+  };
+}
+
+let adm=JSON.parse(localStorage.getItem(AKEY)||'null')||{};
+if(!adm.user)adm.user='admin';
+if(!adm.pass)adm.pass='admin1234';
+if(!adm.blocked)adm.blocked=[];
+if(typeof adm.rainNow!=='boolean')adm.rainNow=false;
+if(!adm.tariff)adm.tariff=defTariff();
+(function migrate(){
+  const d=defTariff();
+  const fix=r=>{
+    const base=defRole(r&&r.base!==undefined?{base:r.base,perKm:r.perKm,commission:r.commission,maxDist:r.maxDist}:{});
+    const src=r||{};
+    return {
+      base:src.base??base.base, perKm:src.perKm??base.perKm, commission:src.commission??base.commission,
+      maxDist:src.maxDist??base.maxDist,
+      peak1:Object.assign({},base.peak1,src.peak1||{}),
+      peak2:Object.assign({},base.peak2,src.peak2||{}),
+      rain:Object.assign({},base.rain,src.rain||{}),
+      waitFreeMin:src.waitFreeMin??base.waitFreeMin,
+      waitPerMin:src.waitPerMin??base.waitPerMin,
+      waitRadius:src.waitRadius??base.waitRadius,
+      returnPct:src.returnPct??base.returnPct,
+      base2:src.base2??base.base2,
+      base3:src.base3??base.base3,
+      base4:src.base4??base.base4,
+      base5:src.base5??base.base5
+    };
+  };
+  adm.tariff.courier=fix(adm.tariff.courier||d.courier);
+  adm.tariff.restaurant=fix(adm.tariff.restaurant||d.restaurant);
+  adm.tariff.base=adm.tariff.courier.base;
+  adm.tariff.perKm=adm.tariff.courier.perKm;
+  adm.tariff.commission=adm.tariff.courier.commission;
+})();
+const saveAdm=()=>localStorage.setItem(AKEY,JSON.stringify(adm));
+
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const money=n=>fa(Number(n||0).toLocaleString('en-US'));
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)};
+
+/* ================= ورود/خروج ================= */
+function adminLogin(){
+  const u=adUser.value.trim().toLowerCase(), p=adPass.value;
+  if(u!==adm.user.toLowerCase()||p!==adm.pass)return toast('نام کاربری یا رمز اشتباه است');
+  sessionStorage.setItem('adm_in','1');
+  adPass.value='';
+  openPanel();
+}
+function adminLogout(){
+  sessionStorage.removeItem('adm_in');
+  panel.classList.add('hide');
+  scrLogin.classList.remove('hide');
+}
+function openPanel(){
+  scrLogin.classList.add('hide');
+  panel.classList.remove('hide');
+  tab(0);
+}
+
+/* ================= تب‌ها ================= */
+let curTab=0;
+function tab(i){
+  curTab=i;
+  [0,1,2,3].forEach(k=>document.getElementById('tb'+k).classList.toggle('on',k===i));
+  if(i===0)renderCouriers();
+  if(i===1)renderOrders();
+  if(i===2)renderTariff();
+  if(i===3)renderSettings();
+}
+
+/* ================= پیک‌ها ================= */
+
+/* ================= نقشه‌ی زنده ================= */
+const TILES=[
+  {u:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',a:'© OpenStreetMap © CARTO'},
+  {u:'https://tile.openstreetmap.de/{z}/{x}/{y}.png',a:'© OpenStreetMap'},
+  {u:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',a:'© OpenStreetMap'}
+];
+let admMap=null,admTile=null,admIdx=0,admErr=0,admMe=null,admTimer=null;
+function admTiles(){
+  admErr=0;
+  const c=TILES[admIdx%TILES.length];
+  if(admTile)admMap.removeLayer(admTile);
+  admTile=L.tileLayer(c.u,{attribution:c.a,maxZoom:19,subdomains:'abc'}).addTo(admMap);
+  admTile.on('tileerror',()=>{admErr++;if(admErr>=4&&admIdx<TILES.length-1){admIdx++;admTiles();}});
+}
+function initAdmMap(){
+  const el=document.getElementById('admMap');
+  if(!el||typeof L==='undefined')return;
+  const db=loadDB();
+  const start=(db.loc&&db.loc.lat)?[db.loc.lat,db.loc.lng]:[35.6997,51.3380];
+  if(!admMap){
+    admMap=L.map('admMap',{zoomControl:false}).setView(start,db.loc?14:12);
+    admTiles();
+  }else admMap.invalidateSize();
+  drawAdmCourier();
+  clearInterval(admTimer);
+  admTimer=setInterval(drawAdmCourier,3000);
+}
+function drawAdmCourier(){
+  if(!admMap||!document.getElementById('admMap')){clearInterval(admTimer);admTimer=null;return;}
+  const db=loadDB();
+  if(admMe){admMap.removeLayer(admMe);admMe=null;}
+  if(db.loc&&db.loc.lat){
+    const name=(db.user&&db.user.name)||'پیک';
+    admMe=L.circleMarker([db.loc.lat,db.loc.lng],{radius:9,color:'#fff',weight:3,fillColor:'#0fb9b1',fillOpacity:1})
+      .addTo(admMap).bindTooltip('🛵 '+name+(db.loc.at?' — '+db.loc.at:''),{direction:'top'});
+    admMap.setView([db.loc.lat,db.loc.lng],Math.max(admMap.getZoom(),14));
+  }
+}
+function renderCouriers(){
+  const db=loadDB();
+  const users=Object.keys(db.accounts||{});
+  view.innerHTML=`
+  <div class="stats">
+    <div><b>${fa(users.length)}</b>پیک ثبت‌شده</div>
+    <div><b>${fa(adm.blocked.length)}</b>بلاک‌شده</div>
+    <div><b>${fa(db.orders.filter(o=>o.status==='done').length)}</b>سفارش تحویل‌شده</div>
+  </div>
+  <div class="sec">نقشه‌ی زنده‌ی پیک‌ها <span>${db.loc&&db.user?'آنلاین':'بدون موقعیت'}</span></div>
+  <div id="admMap" style="height:240px;border-radius:16px;overflow:hidden;margin-bottom:14px;background:#e8f1f5"></div>
+  <div class="sec">لیست پیک‌ها <span>${fa(users.length)} نفر</span></div>
+  ${users.length?users.map(u=>{
+    const a=db.accounts[u];
+    const bl=adm.blocked.includes(u);
+    const isCur=db.user&&db.user.username===u;
+    const done=db.orders.filter(o=>o.courier===u&&o.status==='done').length;
+    const rej=db.orders.filter(o=>o.courier===u&&o.status==='rejected').length;
+    return `<div class="card">
+      <div class="r1">
+        <span>${a.name}</span>
+        <span class="badge ${bl?'b-bl':(isCur&&db.online?'b-on':'b-off')}">${bl?'بلاک':(isCur&&db.online?'آنلاین':'آفلاین')}</span>
+      </div>
+      <div class="r2">
+        <b>نام کاربری:</b> ${u}<br>
+        <b>موبایل:</b> ${fa(a.phone)}<br>
+        <b>تحویل موفق:</b> ${fa(done)} &nbsp;•&nbsp; <b>رد سفارش:</b> ${fa(rej)}<br>
+        <b>موقعیت:</b> ${isCur&&db.loc?`${db.loc.lat.toFixed(4)} , ${db.loc.lng.toFixed(4)} — ${db.loc.at}`:'ثبت نشده'}
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        ${bl
+          ? `<button class="btn green sm" onclick="unblock('${u}')">رفع بلاک</button>`
+          : `<button class="btn red sm" onclick="block('${u}')">بلاک کردن</button>`}
+      </div>
+    </div>`;
+  }).join(''):'<div class="empty">هنوز پیکی ثبت‌نام نکرده است</div>'}
+  `;
+  initAdmMap();
+}
+function block(u){
+  if(!confirm('پیک «'+u+'» بلاک شود؟ تا رفع بلاک نمی‌تواند سفارش بگیرد.'))return;
+  if(!adm.blocked.includes(u))adm.blocked.push(u);
+  saveAdm();toast('پیک بلاک شد ⛔');renderCouriers();
+}
+function unblock(u){
+  adm.blocked=adm.blocked.filter(x=>x!==u);
+  saveAdm();toast('بلاک پیک برداشته شد ✅');renderCouriers();
+}
+
+/* ================= سفارش‌ها ================= */
+const ST={new:'جدید',accepted:'پذیرفته شد',atRest:'رسیدم به رستوران',picked:'در مسیر',done:'تحویل شد',expired:'منقضی',rejected:'رد شده'};
+function renderOrders(){
+  const db=loadDB();
+  const list=[...db.orders].sort((a,b)=>b.createdAt-a.createdAt);
+  view.innerHTML=`
+  <div class="sec">همه‌ی سفارش‌ها <span>${fa(list.length)} مورد</span></div>
+  ${list.length?list.map(o=>`
+    <div class="card">
+      <div class="r1"><span>${o.rest}</span><span style="color:var(--t2)">${money(o.fee)} تومان</span></div>
+      <div class="r2">
+        <b>وضعیت:</b> ${ST[o.status]||o.status}
+        ${o.courier?` &nbsp;•&nbsp; <b>پیک:</b> ${o.courier}`:''}<br>
+        <b>مبدأ:</b> ${o.from}<br>
+        <b>مقصد:</b> ${o.to}<br>
+        <b>مسافت:</b> ${o.dist} &nbsp;•&nbsp; <b>مشتری:</b> ${o.cust}<br>
+        ${o.waitMin?`<b>معطلی:</b> ${fa(o.waitMin)} دقیقه — ${money(o.waitFee||0)} تومان<br>`:''}
+        ${o.rejectReason?`<b>دلیل رد:</b> ${o.rejectReason}${o.rejectNote?' — '+o.rejectNote:''}`:''}
+      </div>
+    </div>`).join(''):'<div class="empty">هنوز سفارشی ثبت نشده است</div>'}
+  `;
+}
+
+/* ================= تعرفه‌ها ================= */
+let tfTab='courier';
+function renderTariff(){
+  view.innerHTML=`
+  <div class="subtabs">
+    <button class="${tfTab==='courier'?'on':''}" onclick="setTfTab('courier')">🛵 تعرفه‌ی پیک</button>
+    <button class="${tfTab==='restaurant'?'on':''}" onclick="setTfTab('restaurant')">🏪 تعرفه‌ی رستوران‌ها</button>
+  </div>
+  <div id="tfBody"></div>`;
+  renderTfForm();
+}
+function setTfTab(k){ tfTab=k; renderTariff(); }
+
+function renderTfForm(){
+  const t=adm.tariff[tfTab];
+  const isC=tfTab==='courier';
+  const title=isC?'تعرفه‌ی پیک (مبلغی که پیک می‌گیرد)':'تعرفه‌ی رستوران‌ها (مبلغی که از رستوران گرفته می‌شود)';
+  document.getElementById('tfBody').innerHTML=`
+  <div class="card tf">
+    <div class="sec" style="margin-top:0">${title}</div>
+
+    <div class="group">هزینه‌های پایه</div>
+    <label>هزینه‌ی پایه‌ی هر سفارش <span class="unit">(تومان)</span></label>
+    <input id="f_base" type="number" value="${t.base}">
+    <div class="group">پایه‌ی سفارش‌های دوم تا پنجم (همان رستوران)</div>
+    <div class="row2">
+      <div><label>سفارش دوم (تومان)</label><input id="f_base2" type="number" value="${t.base2}"></div>
+      <div><label>سفارش سوم (تومان)</label><input id="f_base3" type="number" value="${t.base3}"></div>
+    </div>
+    <div class="row2">
+      <div><label>سفارش چهارم (تومان)</label><input id="f_base4" type="number" value="${t.base4}"></div>
+      <div><label>سفارش پنجم (تومان)</label><input id="f_base5" type="number" value="${t.base5}"></div>
+    </div>
+    <div class="hint">اگر پیک هم‌زمان سفارش فعال دیگری از همان رستوران داشته باشد، به‌جای پایه‌ی اصلی، پایه‌ی سفارش دوم/سوم/چهارم/پنجم حساب می‌شود.</div>
+    <label>نرخ هر کیلومتر از مبدأ تا مقصد <span class="unit">(تومان)</span></label>
+    <input id="f_perKm" type="number" value="${t.perKm}">
+    <label>درصد کمیسیون سفیرکو <span class="unit">(٪)</span></label>
+    <input id="f_com" type="number" value="${t.commission}">
+
+    <div class="group">محدودیت مسافت</div>
+    <label>حداکثر فاصله‌ی مبدأ تا مقصد <span class="unit">(کیلومتر)</span></label>
+    <input id="f_maxDist" type="number" value="${t.maxDist}">
+    <div class="hint">سفارش‌های بیشتر از این مسافت پذیرفته نمی‌شوند.</div>
+
+    <div class="group">وضعیت فعلی هوا
+      <span class="sw"><input id="f_rainNow" type="checkbox" ${adm.rainNow?'checked':''}>الان باران می‌آید</span>
+    </div>
+    <div class="hint">وقتی این تیک روشن باشد، ضریب باران روی همه‌ی سفارش‌های جدید اعمال می‌شود. بعد از تمام شدن باران خاموشش کن.</div>
+
+    <div class="group">ضریب ۱ — ساعات شلوغی ظهر
+      <span class="sw"><input id="f_p1_on" type="checkbox" ${t.peak1.on?'checked':''}>فعال</span>
+    </div>
+    <label>ضریب افزایش کرایه در ظهر</label>
+    <input id="f_p1_mul" type="number" step="0.05" value="${t.peak1.mul}">
+    <div class="row2">
+      <div><label>از ساعت</label><input id="f_p1_from" type="time" value="${t.peak1.from}"></div>
+      <div><label>تا ساعت</label><input id="f_p1_to" type="time" value="${t.peak1.to}"></div>
+    </div>
+
+    <div class="group">ضریب ۲ — ساعات شلوغی شب
+      <span class="sw"><input id="f_p2_on" type="checkbox" ${t.peak2.on?'checked':''}>فعال</span>
+    </div>
+    <label>ضریب افزایش کرایه در شب</label>
+    <input id="f_p2_mul" type="number" step="0.05" value="${t.peak2.mul}">
+    <div class="row2">
+      <div><label>از ساعت</label><input id="f_p2_from" type="time" value="${t.peak2.from}"></div>
+      <div><label>تا ساعت</label><input id="f_p2_to" type="time" value="${t.peak2.to}"></div>
+    </div>
+
+    <div class="group">ضریب ۳ — بارش باران
+      <span class="sw"><input id="f_rn_on" type="checkbox" ${t.rain.on?'checked':''}>فعال</span>
+    </div>
+    <label>ضریب افزایش کرایه در بارش باران</label>
+    <input id="f_rn_mul" type="number" step="0.05" value="${t.rain.mul}">
+
+    <div class="group">هزینه‌ی معطلی پیک در مبدأ</div>
+    <div class="row2">
+      <div><label>دقیقه‌های رایگان اولیه</label><input id="f_waitFree" type="number" value="${t.waitFreeMin}"></div>
+      <div><label>مبلغ هر دقیقه‌ی اضافه (تومان)</label><input id="f_waitPer" type="number" value="${t.waitPerMin}"></div>
+    </div>
+    <label>شعاع محدوده‌ی رستوران برای روشن شدن تایمر <span class="unit">(متر)</span></label>
+    <input id="f_waitRad" type="number" value="${t.waitRadius}">
+    <div class="hint">تایمر معطلی فقط وقتی روشن می‌شود که پیک داخل این شعاع از رستوران باشد؛ بیرون از آن متوقف می‌شود.</div>
+    <div class="hint">تا ${fa(t.waitFreeMin)} دقیقه‌ی اول رایگان است؛ از آن به بعد به‌ازای هر دقیقه‌ی اضافه، مبلغ بالا اضافه می‌شود.</div>
+
+    <div class="group">هزینه‌ی برگشت</div>
+    <label>درصد از کل کرایه <span class="unit">(٪)</span></label>
+    <input id="f_retPct" type="number" value="${t.returnPct}">
+    <div class="hint">هزینه‌ی برگشت برابر است با ${fa(t.returnPct)}٪ از مبلغ کل کرایه‌ی سفارش.</div>
+
+    <div class="hint">
+      فرمول محاسبه:<br>
+      <b>کرایه‌ی پایه = هزینه‌ی پایه + (مسافت × نرخ هر کیلومتر)</b><br>
+      اگر در بازه‌ی ظهر یا شب باشی، در ضریب همان بازه ضرب می‌شود؛
+      اگر باران باشد در ضریب باران ضرب می‌شود.<br>
+      سپس هزینه‌ی معطلی (بعد از دقیقه‌های رایگان) و هزینه‌ی برگشت (٪ از کل کرایه) اضافه می‌شود.
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="saveTariff()">ذخیره‌ی تعرفه</button>
+  </div>
+
+  <div class="card">
+    <div class="r1" style="font-size:13px">نمونه محاسبه</div>
+    <div class="r2">
+      سفارش ۳ کیلومتری (عادی) → <b>${money(t.base+t.perKm*3)} تومان</b><br>
+      سفارش ۵ کیلومتری (عادی) → <b>${money(t.base+t.perKm*5)} تومان</b><br>
+      سفارش ۵ کیلومتری در ظهر → <b>${money(Math.round((t.base+t.perKm*5)*t.peak1.mul))} تومان</b><br>
+      سفارش ۵ کیلومتری در شب → <b>${money(Math.round((t.base+t.perKm*5)*t.peak2.mul))} تومان</b><br>
+      سفارش ۵ کیلومتری در باران → <b>${money(Math.round((t.base+t.perKm*5)*t.rain.mul))} تومان</b><br>
+      هزینه‌ی برگشت (${fa(t.returnPct)}٪ از کرایه‌ی ۵ کیلومتری) → <b>${money(Math.round((t.base+t.perKm*5)*t.returnPct/100))} تومان</b>
+    </div>
+  </div>`;
+}
+
+function saveTariff(){
+  const g=id=>document.getElementById(id).value;
+  const n=id=>Number(g(id));
+  const chk=id=>document.getElementById(id).checked;
+
+  const base=n('f_base'), perKm=n('f_perKm'), com=n('f_com'), maxDist=n('f_maxDist');
+  const p1={on:chk('f_p1_on'),from:g('f_p1_from'),to:g('f_p1_to'),mul:n('f_p1_mul')};
+  const p2={on:chk('f_p2_on'),from:g('f_p2_from'),to:g('f_p2_to'),mul:n('f_p2_mul')};
+  const rn={on:chk('f_rn_on'),mul:n('f_rn_mul')};
+  const waitFreeMin=n('f_waitFree'), waitPerMin=n('f_waitPer'), returnPct=n('f_retPct');
+  const waitRadius=n('f_waitRad');
+  const base2=n('f_base2'), base3=n('f_base3'), base4=n('f_base4'), base5=n('f_base5');
+
+  if(!(base>=0)||!(perKm>=0))return toast('هزینه‌ی پایه و نرخ کیلومتر را درست وارد کن');
+  if(!(com>=0&&com<=100))return toast('درصد کمیسیون باید بین ۰ تا ۱۰۰ باشد');
+  if(!(maxDist>0))return toast('حداکثر فاصله باید بیشتر از صفر باشد');
+  if(!(p1.mul>0)||!(p2.mul>0)||!(rn.mul>0))return toast('ضریب‌ها باید بیشتر از صفر باشند');
+  if(!(waitFreeMin>=0)||!(waitPerMin>=0))return toast('هزینه‌ی معطلی را درست وارد کن');
+  if(!(returnPct>=0&&returnPct<=100))return toast('درصد هزینه‌ی برگشت باید بین ۰ تا ۱۰۰ باشد');
+  if(!(waitRadius>=20))return toast('شعاع محدوده باید حداقل ۲۰ متر باشد');
+  if(![base2,base3,base4,base5].every(x=>x>=0))return toast('پایه‌ی سفارش‌های دوم تا پنجم را درست وارد کن');
+
+  adm.tariff[tfTab]={base,perKm,commission:com,maxDist,peak1:p1,peak2:p2,rain:rn,waitFreeMin,waitPerMin,waitRadius,returnPct,base2,base3,base4,base5};
+
+  if(tfTab==='courier'){
+    adm.tariff.base=base;
+    adm.tariff.perKm=perKm;
+    adm.tariff.commission=com;
+  }
+  adm.rainNow=document.getElementById('f_rainNow').checked;
+  saveAdm();
+  toast('تعرفه‌ی '+(tfTab==='courier'?'پیک':'رستوران‌ها')+' ذخیره شد ✅');
+  renderTfForm();
+}
+
+/* ================= تنظیمات ================= */
+function renderSettings(){
+  view.innerHTML=`
+  <div class="card tf">
+    <div class="sec" style="margin-top:0">تغییر رمز مدیر</div>
+    <label>نام کاربری جدید</label>
+    <input id="stUser" type="text" value="${adm.user}" style="direction:ltr">
+    <label>رمز عبور جدید</label>
+    <input id="stPass" type="password" placeholder="رمز جدید (حداقل ۶ حرف)" style="direction:ltr">
+    <button class="btn" style="margin-top:16px" onclick="saveAdmin()">ذخیره</button>
+  </div>
+  <div class="card">
+    <div class="r1" style="font-size:13px">بازگردانی تعرفه‌های پیش‌فرض</div>
+    <div class="r2">همه‌ی اعداد تعرفه‌ی پیک و رستوران‌ها به حالت اولیه برمی‌گردد.</div>
+    <button class="btn ghost sm" style="margin-top:10px" onclick="resetTariff()">بازگردانی تعرفه‌ها</button>
+  </div>
+  <div class="card">
+    <div class="r1" style="font-size:13px">پاک کردن داده‌های آزمایشی</div>
+    <div class="r2">همه‌ی سفارش‌ها و حساب‌های پیک‌ها پاک می‌شود (برای شروع تازه).</div>
+    <button class="btn red sm" style="margin-top:10px" onclick="resetAll()">پاک کردن همه‌چیز</button>
+  </div>
+  `;
+}
+function saveAdmin(){
+  const u=stUser.value.trim().toLowerCase(), p=stPass.value;
+  if(u.length<3)return toast('نام کاربری حداقل ۳ حرف باشد');
+  if(p&&p.length<6)return toast('رمز جدید حداقل ۶ حرف باشد');
+  adm.user=u;
+  if(p)adm.pass=p;
+  saveAdm();toast('تنظیمات ذخیره شد ✅');stPass.value='';
+}
+function resetTariff(){
+  if(!confirm('تعرفه‌ها به حالت پیش‌فرض برگردد؟'))return;
+  adm.tariff=defTariff();
+  saveAdm();toast('تعرفه‌ها بازگردانی شد');renderSettings();
+}
+function resetAll(){
+  if(!confirm('مطمئنی؟ همه‌ی داده‌ها پاک می‌شود.'))return;
+  localStorage.removeItem(KEY);
+  toast('داده‌ها پاک شد');
+  renderSettings();
+}
+
+/* ================= شروع ================= */
+if(sessionStorage.getItem('adm_in')==='1')openPanel();
+</script>
+</body>
+</html>
