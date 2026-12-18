@@ -1,0 +1,14 @@
+{
+  "name": "سفیرکو | اپلیکیشن پیک",
+  "short_name": "سفیرکو",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f6f8",
+  "theme_color": "#0fb9b1",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
