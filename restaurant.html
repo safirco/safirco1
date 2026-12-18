@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>پنل اختصاصی رستوران - سفیرکو</title>
+  <!-- استایل نقشه Leaflet -->
+  <style>
+    :root {
+      --primary: #ff385c;
+      --primary-dark: #d90b38;
+      --secondary: #2b2d42;
+      --bg: #f7f9fa;
+      --card-bg: #ffffff;
+      --text: #1a1a1a;
+      --text-muted: #717171;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 50px;
+    }
+
+    .header {
+      background: var(--card-bg);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .header h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--secondary);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--secondary);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fafafa;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-dark);
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      background: #edf2f7;
+      color: var(--secondary);
+    }
+
+    .btn-outline {
+      border: 1.5px solid var(--primary);
+      background: transparent;
+      color: var(--primary);
+    }
+
+    /* نقشه */
+    #destMap {
+      width: 100%;
+      height: 240px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .map-helper {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    /* مدیریت پیک‌ها */
+    .couriers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .courier-box {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #fff;
+    }
+
+    .courier-box.active {
+      border-color: var(--primary);
+      background: rgba(255, 56, 92, 0.04);
+    }
+
+    .courier-box.full {
+      background: #f1f5f9;
+      opacity: 0.7;
+      cursor: not-allowed;
+      border-color: #cbd5e1;
+    }
+
+    .courier-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .courier-slots {
+      font-size: 0.8rem;
+      margin-top: 4px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-success { background: #dcfce7; color: #166534; }
+    .badge-warning { background: #fef3c7; color: #92400e; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+
+    /* لیست سفارش‌ها */
+    .order-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .order-dest {
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .order-info {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .tab-nav {
+      display: flex;
+      background: #e2e8f0;
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- هدر -->
+  <header class="header">
+    <h1>🛵 سفیرکو <span>| پنل رستوران</span></h1>
+    <button id="logoutBtn" class="btn btn-secondary" style="width: auto; padding: 6px 12px; font-size: 0.8rem;">خروج</button>
+  </header>
+
+  <div class="container">
+
+    <!-- بخش ورود و ثبت نام (اگر لاگین نبود) -->
+    <div id="authSection" class="card">
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchAuthTab('login')">ورود رستوران</button>
+        <button class="tab-btn" onclick="switchAuthTab('register')">ثبت‌نام جدید</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <div id="regExtra" style="display:none">
+          <div class="form-group">
+            <label>نام رستوران / فست‌فود:</label>
+            <input type="text" id="regName" placeholder="مثال: فست‌فود باران">
+          </div>
+          <div class="form-group">
+            <label>آدرس متنی رستوران:</label>
+            <input type="text" id="regAddress" placeholder="تهران، خیابان...">
+          </div>
+          <div class="form-group">
+            <label>شماره تماس رستوران:</label>
+            <input type="tel" id="regPhone" placeholder="021...">
+          </div>
+          <div class="form-group">
+            <label>📍 لوکیشن رستوران (الزامی):</label>
+            <button type="button" class="btn btn-outline" onclick="captureRegLocation()">ثبت لوکیشن فعلی رستوران</button>
+            <div id="regLocStatus" style="font-size:0.8rem;color:var(--text-muted);margin-top:6px;">هنوز ثبت نشده</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>شماره همراه / نام کاربری:</label>
+          <input type="tel" id="authPhone" required placeholder="09123456789">
+        </div>
+        <div class="form-group">
+          <label>رمز عبور:</label>
+          <input type="password" id="authPass" required placeholder="••••••••">
+        </div>
+        <button type="submit" id="authSubmitBtn" class="btn btn-primary">ورود به پنل رستوران</button>
+      </form>
+    </div>
+
+    <!-- بخش داشبورد اصلی رستوران (پس از لاگین) -->
+    <div id="mainDashboard" class="hidden">
+
+      <!-- کارت مشخصات رستوران (اگر بار اول باشد تکمیل می‌شود) -->
+      <div class="card" id="profileCard">
+        <div class="card-title">
+          <span>🏪 مشخصات و موقعیت رستوران</span>
+          <span class="badge badge-success" id="profileBadge">تکمیل شده</span>
+        </div>
+        <div class="form-group">
+          <label>نام رستوران / فست‌فود:</label>
+          <input type="text" id="restName" placeholder="مثال: فست‌فود باران">
+        </div>
+        <div class="form-group">
+          <label>آدرس متنی رستوران:</label>
+          <input type="text" id="restAddress" placeholder="تهران، خیابان...">
+        </div>
+        <div class="form-group">
+          <label>شماره تماس سفارشات:</label>
+          <input type="tel" id="restPhone" placeholder="021...">
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-outline" onclick="setCurrentRestLocation()">📍 ثبت لوکیشن فعلی رستوران</button>
+          <button type="button" class="btn btn-primary" onclick="saveRestProfile()" style="flex: 1;">ذخیره مشخصات</button>
+        </div>
+        <div id="restLocStatus" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 6px;"></div>
+      </div>
+
+      <!-- کارت ثبت سفارش و تخصیص پیک -->
+      <div class="card">
+        <div class="card-title">
+          <span>📦 ثبت سفارش جدید و انتخاب پیک</span>
+        </div>
+
+        <!-- انتخاب پیک (حداکثر ۲ پیک همزمان) -->
+        <label>انتخاب پیک (حداکثر ۲ پیک مجاز - تا ۳ سفارش برای هر پیک):</label>
+        <div class="couriers-grid">
+          <div class="courier-box active" id="courierBox1" onclick="selectCourier(1)">
+            <div class="courier-name">🛵 پیک ۱</div>
+            <div class="courier-slots" id="courier1Slots">0 از 3 سفارش</div>
+          </div>
+          <div class="courier-box" id="courierBox2" onclick="selectCourier(2)">
+            <div class="courier-name">🛵 پیک ۲</div>
+            <div class="courier-slots" id="courier2Slots">0 از 3 سفارش</div>
+          </div>
+        </div>
+
+        <form id="newOrderForm" onsubmit="submitNewOrder(event)">
+          <div class="form-group">
+            <label>شماره فاکتور / نام مشتری:</label>
+            <input type="text" id="orderTitle" required placeholder="مثال: فاکتور ۱۰۴ - آقای رضایی">
+          </div>
+          <div class="form-group">
+            <label>شماره همراه مشتری:</label>
+            <input type="tel" id="custPhone" placeholder="09xxxxxxxxx">
+          </div>
+
+          <!-- انتخاب لوکیشن در تهران روی نقشه الزامی است -->
+          <div class="form-group">
+            <label>📍 تعیین لوکیشن مقصد روی نقشه تهران (الزامی):</label>
+            <div id="destMap"></div>
+            <div class="map-helper">نقشه را حرکت دهید یا روی مقصد در تهران کلیک کنید تا مارکر تنظیم شود.</div>
+          </div>
+
+          <div class="form-group">
+            <label>آدرس متنی مقصد:</label>
+            <textarea id="destAddress" rows="2" required placeholder="مثال: سعادت آباد، بلوار پاکنژاد، کوچه مروارید، پلاک ۱۲"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>مبلغ تقریبی کرایه پیک (تومان):</label>
+            <input type="text" id="estimatedPrice" readonly style="font-weight: bold; color: var(--primary);" value="۴۵,۰۰۰ تومان">
+          </div>
+
+          <button type="submit" id="submitOrderBtn" class="btn btn-primary">ثبت و ارسال به پیک انتخاب شده</button>
+        </form>
+      </div>
+
+      <!-- کارت سفارش‌های جاری رستوران -->
+      <div class="card">
+        <div class="card-title">
+          <span>📋 سفارش‌های در گردش امروز</span>
+          <button class="btn btn-secondary" onclick="renderOrdersList()" style="width: auto; padding: 4px 10px; font-size: 0.75rem;">بروزرسانی</button>
+        </div>
+        <div id="ordersListContainer">
+          <!-- با جاوااسکریپت پر می‌شود -->
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- اسکریپت نقشه Leaflet -->
+
+  <script>
+    // متغیرهای وضعیت
+    let isRegisterMode = false;
+    let selectedCourierId = 1;
+    let map, destMarker;
+    let selectedDestCoords = { lat: 35.7219, lng: 51.3347 }; // مرکز پیش‌فرض تهران (میدان آزادی/صادقیه)
+    let restaurantLocation = null;
+    let pendingRegLoc = null;
+
+    // بارگذاری اولیه
+    window.onload = function() {
+      checkLoginStatus();
+      initMap();
+      renderCourierSlots();
+      renderCourierMarkers();
+      setInterval(renderCourierMarkers, 3000);
+    };
+
+    // بررسی ورود قبلی
+    function checkLoginStatus() {
+      const savedUser = localStorage.getItem('safirco_rest_user');
+      if (savedUser) {
+        document.getElementById('authSection').classList.add('hidden');
+        document.getElementById('mainDashboard').classList.remove('hidden');
+        loadRestProfile();
+        renderOrdersList();
+      } else {
+        document.getElementById('authSection').classList.remove('hidden');
+        document.getElementById('mainDashboard').classList.add('hidden');
+      }
+    }
+
+    function switchAuthTab(type) {
+      isRegisterMode = (type === 'register');
+      const tabs = document.querySelectorAll('.tab-btn');
+      tabs[0].classList.toggle('active', !isRegisterMode);
+      tabs[1].classList.toggle('active', isRegisterMode);
+      document.getElementById('regExtra').style.display = isRegisterMode ? 'block' : 'none';
+      document.getElementById('authSubmitBtn').innerText = isRegisterMode ? 'ثبت‌نام و ورود' : 'ورود به پنل رستوران';
+    }
+
+    function handleAuth(e) {
+      e.preventDefault();
+      const phone = document.getElementById('authPhone').value.trim();
+      const pass = document.getElementById('authPass').value.trim();
+      const name = document.getElementById('regName').value.trim();
+
+      if (!phone || !pass) return alert('لطفاً شماره و رمز را وارد کنید.');
+
+      if (isRegisterMode) {
+        const addr = document.getElementById('regAddress').value.trim();
+        const tel = document.getElementById('regPhone').value.trim();
+        if (!name) return alert('نام رستوران را وارد کنید.');
+        if (!addr) return alert('آدرس رستوران را وارد کنید.');
+        if (!tel) return alert('شماره تماس رستوران را وارد کنید.');
+        if (!pendingRegLoc) return alert('لطفاً ابتدا لوکیشن رستوران را ثبت کنید.');
+        localStorage.setItem('safirco_rest_profile', JSON.stringify({
+          name: name, address: addr, phone: tel,
+          lat: pendingRegLoc.lat, lng: pendingRegLoc.lng
+        }));
+      }
+
+      const userData = {
+        phone: phone,
+        name: isRegisterMode && name ? name : 'رستوران ' + phone.slice(-4),
+        loggedIn: true
+      };
+
+      localStorage.setItem('safirco_rest_user', JSON.stringify(userData));
+      checkLoginStatus();
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      if (confirm('آیا می‌خواهید از پنل رستوران خارج شوید؟')) {
+        localStorage.removeItem('safirco_rest_user');
+        checkLoginStatus();
+      }
+    });
+
+    function captureRegLocation() {
+      if (!navigator.geolocation) return alert('مرورگر شما از موقعیت مکانی پشتیبانی نمی‌کند.');
+      document.getElementById('regLocStatus').innerText = 'در حال دریافت لوکیشن...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          pendingRegLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          document.getElementById('regLocStatus').innerText =
+            `لوکیشن ثبت شد: (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`;
+        },
+        (err) => {
+          document.getElementById('regLocStatus').innerText = 'خطا در دریافت لوکیشن: ' + err.message;
+        },
+        { enableHighAccuracy: true, timeout: 15000 }
+      );
+    }
+
+
+/* ====== MiniMap: نقشه‌ی سبک بدون کتابخانه‌ی بیرونی ====== */
+(function(){
+  const TILE_SETS=[
+    {u:'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',a:'© OpenStreetMap © CARTO'},
+    {u:'https://tile.openstreetmap.de/{z}/{x}/{y}.png',a:'© OpenStreetMap'},
+    {u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',a:'© OpenStreetMap'}
+  ];
+  let setIdx=0;
+  function TileSet(){return TILE_SETS[setIdx%TILE_SETS.length];}
+  window.MiniMap=function(id,opts){
+    opts=opts||{};
+    const el=document.getElementById(id);
+    if(!el)return null;
+    el.style.position='relative';el.style.overflow='hidden';el.style.touchAction='none';
+    el.style.background='#e8f1f5';el.style.cursor='grab';
+    const layer=document.createElement('div');
+    layer.style.cssText='position:absolute;inset:0;overflow:hidden';
+    el.appendChild(layer);
+    const attr=document.createElement('div');
+    attr.style.cssText='position:absolute;bottom:2px;right:4px;font-size:9px;color:#556;background:rgba(255,255,255,.75);padding:1px 5px;border-radius:6px;z-index:20';
+    attr.textContent=TileSet().a;
+    el.appendChild(attr);
+    let zoom=opts.zoom||13, center=opts.center||{lat:35.6997,lng:51.3380};
+    const markers=[];
+    let errCount=0;
+    const TS=256;
+    function proj(lat,lng,z){
+      const n=Math.pow(2,z);
+      const x=(lng+180)/360*n;
+      const s=Math.sin(lat*Math.PI/180);
+      const y=(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n;
+      return {x:x*TS,y:y*TS};
+    }
+    function unproj(px,py,z){
+      const n=Math.pow(2,z);
+      const x=px/(TS*n), y=py/(TS*n);
+      const lng=x*360-180;
+      const lat=Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI;
+      return {lat:lat,lng:lng};
+    }
+    function draw(){
+      const w=el.clientWidth||300,h=el.clientHeight||240;
+      const c=proj(center.lat,center.lng,zoom);
+      const ox=w/2-c.x, oy=h/2-c.y;
+      const x0=Math.floor((c.x-w/2)/TS), x1=Math.floor((c.x+w/2)/TS);
+      const y0=Math.floor((c.y-h/2)/TS), y1=Math.floor((c.y+h/2)/TS);
+      const max=Math.pow(2,zoom)-1;
+      const keep=new Set();
+      for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
+        if(y<0||y>max)continue;
+        const xx=((x%(max+1))+max+1)%(max+1);
+        const key=zoom+'/'+xx+'/'+y;
+        keep.add(key);
+        let img=layer.querySelector('[data-k="'+key+'"]');
+        if(!img){
+          img=document.createElement('img');
+          img.dataset.k=key;
+          img.src=TileSet().u.replace('{z}',zoom).replace('{x}',xx).replace('{y}',y);
+          img.style.cssText='position:absolute;width:'+TS+'px;height:'+TS+'px;user-select:none;pointer-events:none';
+          img.onerror=function(){
+            errCount++;
+            if(errCount>3&&setIdx<TILE_SETS.length-1){setIdx++;errCount=0;layer.innerHTML='';attr.textContent=TileSet().a;draw();}
+          };
+          layer.appendChild(img);
+        }
+        img.style.left=(x*TS+ox)+'px';
+        img.style.top=(y*TS+oy)+'px';
+      }
+      layer.querySelectorAll('img').forEach(function(im){if(!keep.has(im.dataset.k))im.remove();});
+      markers.forEach(function(m){
+        const p=proj(m.lat,m.lng,zoom);
+        m.el.style.left=(p.x+ox)+'px';
+        m.el.style.top=(p.y+oy)+'px';
+      });
+    }
+    function addMarker(lat,lng,color,label){
+      const d=document.createElement('div');
+      d.style.cssText='position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:'+color+';border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);z-index:10;transition:left .25s,top .25s';
+      if(label){d.title=label;}
+      el.appendChild(d);
+      const m={lat:lat,lng:lng,el:d};
+      markers.push(m);draw();
+      return {
+        set:function(la,ln){m.lat=la;m.lng=ln;draw();},
+        remove:function(){d.remove();const i=markers.indexOf(m);if(i>=0)markers.splice(i,1);}
+      };
+    }
+    function setView(lat,lng,z){center={lat:lat,lng:lng};if(z)zoom=z;draw();}
+    // drag
+    let drag=null,moved=false;
+    el.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,c:proj(center.lat,center.lng,zoom)};moved=false;el.style.cursor='grabbing';});
+    window.addEventListener('pointermove',function(e){
+      if(!drag)return;
+      if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6)moved=true;
+      const w=el.clientWidth,h=el.clientHeight;
+      const nx=drag.c.x-(e.clientX-drag.x), ny=drag.c.y-(e.clientY-drag.y);
+      const ll=unproj(nx,ny,zoom);
+      center={lat:ll.lat,lng:ll.lng};draw();
+    });
+    window.addEventListener('pointerup',function(e){
+      if(drag&&!moved&&opts.onClick){
+        const r=el.getBoundingClientRect();
+        const w=el.clientWidth,h=el.clientHeight;
+        const c=proj(center.lat,center.lng,zoom);
+        const px=c.x+(e.clientX-r.left-w/2), py=c.y+(e.clientY-r.top-h/2);
+        opts.onClick(unproj(px,py,zoom));
+      }
+      drag=null;el.style.cursor='grab';
+    });
+    // zoom buttons
+    const zb=document.createElement('div');
+    zb.style.cssText='position:absolute;top:8px;left:8px;z-index:30;display:flex;flex-direction:column;gap:4px';
+    ['+','−'].forEach(function(t,i){
+      const b=document.createElement('button');
+      b.textContent=t;
+      b.style.cssText='width:28px;height:28px;border:0;border-radius:8px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);font-size:16px;font-weight:bold;color:#0e7490';
+      b.onclick=function(){zoom=Math.max(3,Math.min(19,zoom+(i? -1:1)));draw();};
+      zb.appendChild(b);
+    });
+    el.appendChild(zb);
+    draw();
+    window.addEventListener('resize',draw);
+    return {addMarker:addMarker,setView:setView,redraw:draw,getZoom:function(){return zoom;},invalidateSize:draw};
+  };
+})();
+
+    // نقشه‌ی رستوران (بدون کتابخانه‌ی بیرونی)
+    let courierMarker = null;
+    function initMap() {
+      map = MiniMap('destMap', {
+        center: { lat: 35.6997, lng: 51.3380 },
+        zoom: 12,
+        onClick: function (ll) {
+          selectedDestCoords = { lat: ll.lat, lng: ll.lng };
+          if (destMarker) destMarker.set(ll.lat, ll.lng);
+          calculateEstimatedFare();
+        }
+      });
+      if (!map) return;
+      destMarker = map.addMarker(35.6997, 51.3380, '#ff385c', 'مقصد');
+    }
+    function renderCourierMarkers() {
+      if (!map) return;
+      const db = JSON.parse(localStorage.getItem('safirco_v7') || 'null');
+      const loc = db && db.loc;
+      const active = db && db.user && db.online && loc && loc.lat;
+      if (!active) {
+        if (courierMarker) { courierMarker.remove(); courierMarker = null; }
+        return;
+      }
+      if (!courierMarker) courierMarker = map.addMarker(loc.lat, loc.lng, '#0fb9b1', 'پیک');
+      else courierMarker.set(loc.lat, loc.lng);
+    }
+
+    // مشخصات رستوران
+    function loadRestProfile() {
+      const prof = JSON.parse(localStorage.getItem('safirco_rest_profile') || '{}');
+      if (prof.name) document.getElementById('restName').value = prof.name;
+      if (prof.address) document.getElementById('restAddress').value = prof.address;
+      if (prof.phone) document.getElementById('restPhone').value = prof.phone;
+      if (prof.lat && prof.lng) {
+        restaurantLocation = { lat: prof.lat, lng: prof.lng };
+        document.getElementById('restLocStatus').innerText = `لوکیشن ذخیره شده: (${prof.lat.toFixed(4)}, ${prof.lng.toFixed(4)})`;
+      }
+    }
+
+    function saveRestProfile() {
+      const name = document.getElementById('restName').value.trim();
+      const address = document.getElementById('restAddress').value.trim();
+      const phone = document.getElementById('restPhone').value.trim();
+
+      if (!name || !address || !phone) {
+        alert('لطفاً نام، آدرس و شماره تماس رستوران را وارد کنید.');
+        return;
+      }
+
+      const prof = {
+        name,
+        address,
+        phone,
+        lat: restaurantLocation ? restaurantLocation.lat : 35.7000,
+        lng: restaurantLocation ? restaurantLocation.lng : 51.3400
+      };
+
+      localStorage.setItem('safirco_rest_profile', JSON.stringify(prof));
+      alert('مشخصات رستوران با موفقیت ذخیره شد.');
+    }
+
+    function setCurrentRestLocation() {
+      if (!navigator.geolocation) return alert('مرورگر شما از موقعیت مکانی پشتیبانی نمی‌کند.');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          restaurantLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          document.getElementById('restLocStatus').innerText = `لوکیشن فعلی رستوران ثبت شد: (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`;
+          saveRestProfile();
+        },
+        (err) => alert('خطا در دریافت لوکیشن: ' + err.message),
+        { enableHighAccuracy: true }
+      );
+    }
+
+    // انتخاب پیک و محدودیت حداکثر ۳ سفارش
+    function selectCourier(id) {
+      const orders = getOrders();
+      const courierOrders = orders.filter(o => o.courierId === id && !['done','expired','rejected'].includes(o.status));
+      
+      if (courierOrders.length >= 3) {
+        alert(`ظرفیت پیک ${id} تکمیل است! (حداکثر ۳ سفارش همزمان)`);
+        return;
+      }
+
+      selectedCourierId = id;
+      document.getElementById('courierBox1').classList.toggle('active', id === 1);
+      document.getElementById('courierBox2').classList.toggle('active', id === 2);
+    }
+
+    function renderCourierSlots() {
+      const orders = getOrders();
+      for (let i = 1; i <= 2; i++) {
+        const count = orders.filter(o => o.courierId === i && !['done','expired','rejected'].includes(o.status)).length;
+        const slotEl = document.getElementById(`courier${i}Slots`);
+        const boxEl = document.getElementById(`courierBox${i}`);
+        
+        slotEl.innerText = `${count} از ۳ سفارش`;
+        if (count >= 3) {
+          boxEl.classList.add('full');
+        } else {
+          boxEl.classList.remove('full');
+        }
+      }
+    }
+
+    // تخمین کرایه براساس فاصله در تهران
+    function calculateEstimatedFare() {
+      let distKm = 3.5; // مقدار تخمینی اولیه
+      if (restaurantLocation && selectedDestCoords) {
+        distKm = getDistanceFromLatLonInKm(
+          restaurantLocation.lat, restaurantLocation.lng,
+          selectedDestCoords.lat, selectedDestCoords.lng
+        );
+      }
+      // پایه ۳۵۰۰۰ + کیلومتری ۴۰۰۰ تومان
+      const baseFare = 35000;
+      const kmRate = 4500;
+      let total = baseFare + Math.round(distKm * kmRate);
+      document.getElementById('estimatedPrice').value = total.toLocaleString('fa-IR') + ' تومان (' + distKm.toFixed(1) + ' کیلومتر)';
+    }
+
+    function getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+    }
+
+    // مدیریت سفارش‌ها
+    function getOrders() {
+      const db = JSON.parse(localStorage.getItem('safirco_v7') || 'null');
+      const list = (db && Array.isArray(db.orders)) ? db.orders : [];
+      const prof = JSON.parse(localStorage.getItem('safirco_rest_profile') || '{}');
+      return list.filter(o => o.rest === (prof.name || 'رستوران مرکزی'));
+    }
+
+    function submitNewOrder(e) {
+      e.preventDefault();
+
+      const orders = getOrders();
+      const activeForCourier = orders.filter(o => o.courierId === selectedCourierId && !['done','expired','rejected'].includes(o.status));
+      if (activeForCourier.length >= 3) {
+        alert(`پیک شماره ${selectedCourierId} در حال حاضر ۳ سفارش فعال دارد. لطفاً پیک دیگر را انتخاب کنید.`);
+        return;
+      }
+
+      const title = document.getElementById('orderTitle').value.trim();
+      const custPhone = document.getElementById('custPhone').value.trim();
+      const destAddress = document.getElementById('destAddress').value.trim();
+      const restProf = JSON.parse(localStorage.getItem('safirco_rest_profile') || '{}');
+      const restLoc = restaurantLocation || (restProf.lat ? { lat: restProf.lat, lng: restProf.lng } : { lat: 35.7000, lng: 51.3400 });
+
+      const distKm = getDistanceFromLatLonInKm(restLoc.lat, restLoc.lng, selectedDestCoords.lat, selectedDestCoords.lng);
+      const distStr = distKm.toFixed(1) + ' کیلومتر';
+
+      // محاسبه‌ی کرایه از تعرفه‌ی رستوران‌ها در پنل مدیریت (اگر موجود باشد)
+      let fee = 35000 + Math.round(distKm * 4500);
+      try {
+        const adm = JSON.parse(localStorage.getItem('safirco_admin_v1') || 'null');
+        const t = adm && adm.tariff && adm.tariff.restaurant;
+        if (t) {
+          let f = Number(t.base || 35000) + Number(t.perKm || 4500) * distKm;
+          const now = new Date(), cur = now.getHours() * 60 + now.getMinutes();
+          const toMin = x => { const p = String(x || '0:0').split(':'); return (+p[0]) * 60 + (+p[1] || 0); };
+          const inRange = r => {
+            if (!r || !r.on) return false;
+            const a = toMin(r.from), b = toMin(r.to);
+            return a <= b ? (cur >= a && cur < b) : (cur >= a || cur < b);
+          };
+          if (inRange(t.peak1)) f *= t.peak1.mul;
+          else if (inRange(t.peak2)) f *= t.peak2.mul;
+          if (adm.rainNow && t.rain && t.rain.on) f *= t.rain.mul;
+          f = f * (1 - Number(t.commission || 0) / 100);
+          fee = Math.round(f / 1000) * 1000;
+        }
+      } catch (err) {}
+
+      // نوشتن در دیتابیس مشترک پنل پیک
+      const KEY = 'safirco_v7';
+      let db = JSON.parse(localStorage.getItem(KEY) || 'null') ||
+        { user: null, accounts: {}, online: false, loc: null, orders: [], trx: [], today: 0, total: 0, done: 0, seq: 1 };
+      if (!Array.isArray(db.orders)) db.orders = [];
+      if (!db.seq) db.seq = 1;
+
+      const id = db.seq++;
+      db.orders.push({
+        id: id,
+        rest: restProf.name || 'رستوران مرکزی',
+        from: restProf.address || 'تهران',
+        to: destAddress,
+        cust: title + (custPhone ? ' — ' + custPhone : ''),
+        items: 'سفارش رستوران',
+        fee: fee,
+        dist: distStr,
+        status: 'new',
+        createdAt: Date.now(),
+        expiresAt: Date.now() + 90000,
+        restLoc: { lat: restLoc.lat, lng: restLoc.lng },
+        destLoc: { lat: selectedDestCoords.lat, lng: selectedDestCoords.lng },
+        courierId: selectedCourierId,
+        restPhone: restProf.phone || ''
+      });
+      localStorage.setItem(KEY, JSON.stringify(db));
+
+      alert(`سفارش ثبت شد و برای پیک ارسال گردید.`);
+      document.getElementById('orderTitle').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('destAddress').value = '';
+
+      renderCourierSlots();
+      renderOrdersList();
+    }
+
+    function renderOrdersList() {
+      const orders = getOrders();
+      const container = document.getElementById('ordersListContainer');
+      container.innerHTML = '';
+
+      if (orders.length === 0) {
+        container.innerHTML = '<div style="text-align:center; color:var(--text-muted); padding:20px 0;">هنوز سفارشی ثبت نشده است.</div>';
+        return;
+      }
+
+      orders.slice(0, 10).forEach(o => {
+        let statusBadge = '<span class="badge badge-warning">در انتظار پیک</span>';
+        if (o.status === 'accepted' || o.status === 'atRest') statusBadge = '<span class="badge badge-warning">پیک پذیرفت</span>';
+        if (o.status === 'picked') statusBadge = '<span class="badge badge-warning">در مسیر تحویل</span>';
+        if (o.status === 'done') statusBadge = '<span class="badge badge-success">تحویل شد</span>';
+        if (o.status === 'expired') statusBadge = '<span class="badge badge-danger">منقضی شد</span>';
+        if (o.status === 'rejected') statusBadge = '<span class="badge badge-danger">رد شد</span>';
+
+        const item = document.createElement('div');
+        item.className = 'order-item';
+        item.innerHTML = `
+          <div class="order-header">
+            <span>کد: <strong>${o.id}</strong></span>
+            <span>🛵 پیک: <strong>${o.courier || 'در انتظار'}</strong></span>
+          </div>
+          <div class="order-dest">${o.cust || ''}</div>
+          <div style="font-size: 0.85rem; color: #475569;">📍 مقصد: ${o.to || ''}</div>
+          <div class="order-info">
+            <span>وضعیت: ${statusBadge}</span>
+            <span>کرایه: ${Number(o.fee || 0).toLocaleString('fa-IR')} تومان</span>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+  </script>
+</body>
+</html>
